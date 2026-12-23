@@ -15,9 +15,14 @@ export default function FeedScreen() {
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.logo}>Sindhishohrat</Text>
-        <TouchableOpacity onPress={handleLogout}>
-          <Text style={styles.logoutBtn}>Sign out</Text>
-        </TouchableOpacity>
+        <View style={{ flexDirection: 'row', gap: 16 }}>
+          <TouchableOpacity onPress={() => router.push(`/(app)/profile/${user?.id}`)}>
+            <Text style={styles.logoutBtn}>Profile</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={handleLogout}>
+            <Text style={styles.logoutBtn}>Sign out</Text>
+          </TouchableOpacity>
+        </View>
       </View>
       <View style={styles.body}>
         <Text style={styles.welcome}>Welcome, {user?.firstName}!</Text>
