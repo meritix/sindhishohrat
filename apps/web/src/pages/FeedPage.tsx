@@ -4,6 +4,7 @@ import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-q
 import { useAuth } from '../contexts/AuthContext';
 import { postsApi } from '../lib/postsApi';
 import { PostCard } from '../components/PostCard';
+import { NotificationsBell } from '../components/NotificationsBell';
 import type { FeedResponse } from '@ss/shared';
 
 export function FeedPage() {
@@ -43,6 +44,7 @@ export function FeedPage() {
         <div className="flex items-center gap-4">
           <Link to="/connections" className="text-sm text-gray-500 hover:text-gray-800">Connections</Link>
           <Link to="/messages" className="text-sm text-gray-500 hover:text-gray-800">Messages</Link>
+          <NotificationsBell />
           <Link to={`/profile/${user?.id}`} className="text-sm text-gray-600 hover:underline">{authorName}</Link>
           <button onClick={handleLogout} className="text-sm text-gray-500 hover:text-gray-800 transition-colors">Sign out</button>
         </div>

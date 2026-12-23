@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { RedisService } from '../redis/redis.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import type { CreatePostDto } from './dto/create-post.dto';
 import type { CreateCommentDto } from './dto/create-comment.dto';
 import type { PostItem, CommentItem, FeedResponse, LikeResult, UserProfile } from '@ss/shared';
@@ -12,6 +13,7 @@ export class PostsService {
   constructor(
     private prisma: PrismaService,
     private redis: RedisService,
+    private notifications: NotificationsService,
   ) {}
 
   async createPost(userId: string, dto: CreatePostDto): Promise<PostItem> {
@@ -85,6 +87,17 @@ export class PostsService {
       await this.prisma.like.delete({ where: { userId_postId: { userId, postId } } });
     } else {
       await this.prisma.like.create({ data: { userId, postId } });
+      // notify post author (fetch liker name)
+      const liker = await this.prisma.user.findUnique({ where: { id: userId } });
+      if (liker) {
+        void this.notifications.create({
+          userId: post.authorId,
+          actorId: userId,
+          type: 'POST_LIKE',
+          entityId: postId,
+          body: `${liker.firstName} ${liker.lastName} liked your post`,
+        });
+      }
     }
     const likesCount = await this.prisma.like.count({ where: { postId } });
     return { liked: !existing, likesCount };
@@ -96,6 +109,13 @@ export class PostsService {
     const comment = await this.prisma.comment.create({
       data: { userId, postId, content: dto.content },
       include: { user: true },
+    });
+    void this.notifications.create({
+      userId: post.authorId,
+      actorId: userId,
+      type: 'POST_COMMENT',
+      entityId: postId,
+      body: `${comment.user.firstName} ${comment.user.lastName} commented on your post`,
     });
     return this.toCommentItem(comment);
   }

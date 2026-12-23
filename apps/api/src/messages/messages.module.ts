@@ -10,5 +10,6 @@ import { MessagesGateway } from './messages.gateway';
   ],
   providers: [MessagesService, MessagesGateway],
   controllers: [MessagesController],
+  exports: [MessagesGateway],
 })
 export class MessagesModule {}

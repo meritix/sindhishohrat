@@ -1,11 +1,15 @@
 import { Injectable, BadRequestException, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { ConnectionStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import type { ConnectionItem, ConnectionStatusResult, UserProfile } from '@ss/shared';
 
 @Injectable()
 export class ConnectionsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private notifications: NotificationsService,
+  ) {}
 
   async send(senderId: string, receiverId: string): Promise<ConnectionItem> {
     if (senderId === receiverId)
@@ -27,7 +31,15 @@ export class ConnectionsService {
 
     const conn = await this.prisma.connection.create({
       data: { senderId, receiverId },
-      include: { receiver: true },
+      include: { receiver: true, sender: true },
+    });
+    const senderName = `${conn.sender.firstName} ${conn.sender.lastName}`;
+    void this.notifications.create({
+      userId: receiverId,
+      actorId: senderId,
+      type: 'CONNECTION_REQUEST',
+      entityId: conn.id,
+      body: `${senderName} sent you a connection request`,
     });
     return { id: conn.id, status: 'PENDING', createdAt: conn.createdAt.toISOString(), user: this.toProfile(conn.receiver) };
   }
@@ -45,7 +57,15 @@ export class ConnectionsService {
     const updated = await this.prisma.connection.update({
       where: { id: connectionId },
       data: { status: ConnectionStatus.ACCEPTED },
-      include: { sender: true },
+      include: { sender: true, receiver: true },
+    });
+    const receiverName = `${updated.receiver.firstName} ${updated.receiver.lastName}`;
+    void this.notifications.create({
+      userId: updated.senderId,
+      actorId: userId,
+      type: 'CONNECTION_ACCEPTED',
+      entityId: connectionId,
+      body: `${receiverName} accepted your connection request`,
     });
     return { id: updated.id, status: 'ACCEPTED', createdAt: updated.createdAt.toISOString(), user: this.toProfile(updated.sender) };
   }

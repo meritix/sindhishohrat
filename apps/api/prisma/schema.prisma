@@ -30,6 +30,8 @@ model User {
   comments                 Comment[]
   conversationParticipants ConversationParticipant[]
   sentMessages             Message[]
+  notifications            Notification[]
+  triggeredNotifications   Notification[] @relation("notif_actor")
 
   @@map("users")
 }
@@ -182,4 +184,27 @@ model Message {
   sender         User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
 
   @@map("messages")
+}
+
+enum NotificationType {
+  CONNECTION_REQUEST
+  CONNECTION_ACCEPTED
+  POST_LIKE
+  POST_COMMENT
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  actorId   String
+  type      NotificationType
+  entityId  String?
+  body      String
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  user  User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  actor User @relation("notif_actor", fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@map("notifications")
 }
