@@ -1,7 +1,9 @@
 import { useState, FormEvent } from 'react';
-import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
+import { useInfiniteQuery, useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { useAuth } from '../contexts/AuthContext';
 import { postsApi } from '../lib/postsApi';
+import { verificationApi } from '../lib/verificationApi';
 import { PostCard } from '../components/PostCard';
 import { Layout } from '../components/Layout';
 import { LeftSidebar } from '../components/LeftSidebar';
@@ -31,6 +33,10 @@ export function FeedPage() {
   const posts = data?.pages.flatMap((p) => p.posts) ?? [];
   const fullName = user ? `${user.firstName} ${user.lastName}` : '';
 
+  const { data: verStatus } = useQuery({ queryKey: ['verification-status'], queryFn: verificationApi.getStatus, retry: false });
+  const isUnverified = !verStatus || verStatus.status === 'UNVERIFIED';
+  const isPending = verStatus?.status === 'PENDING';
+
   function submitPost(e: FormEvent) {
     e.preventDefault();
     if (draft.trim()) createMut.mutate(draft.trim());
@@ -43,6 +49,26 @@ export function FeedPage() {
 
         {/* Main Feed */}
         <main className="flex-1 min-w-0 space-y-3">
+          {/* Verification Banner */}
+          {isUnverified && (
+            <div className="card p-4 border border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50 flex items-center gap-4">
+              <div className="text-2xl shrink-0">🏘️</div>
+              <div className="flex-1">
+                <p className="font-bold text-amber-900 text-sm">Verify your village identity to unlock full access</p>
+                <p className="text-amber-700 text-xs mt-0.5">You can browse but cannot post, comment, or like until verified.</p>
+              </div>
+              <Link to="/verify" className="btn-primary text-sm px-4 py-2 shrink-0">Verify Now</Link>
+            </div>
+          )}
+          {isPending && (
+            <div className="card p-4 border border-blue-200 bg-blue-50 flex items-center gap-3">
+              <span className="text-xl">⏳</span>
+              <div>
+                <p className="font-bold text-blue-900 text-sm">Verification pending — review within 24–48h</p>
+                <p className="text-blue-700 text-xs">You'll get full access once an admin approves your village details.</p>
+              </div>
+            </div>
+          )}
           {/* Post Composer */}
           <div className="card p-4">
             <div className="flex gap-3">

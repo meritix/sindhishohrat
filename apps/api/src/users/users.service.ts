@@ -88,8 +88,8 @@ export class UsersService {
   }
 
   // --- Mappers ---
-  private toUserProfile(u: { id: string; email: string; firstName: string; lastName: string; headline: string | null; about: string | null; avatarUrl: string | null; createdAt: Date }): UserProfile {
-    return { id: u.id, email: u.email, firstName: u.firstName, lastName: u.lastName, headline: u.headline, about: u.about, avatarUrl: u.avatarUrl, createdAt: u.createdAt.toISOString() };
+  private toUserProfile(u: { id: string; email: string; firstName: string; lastName: string; headline: string | null; about: string | null; avatarUrl: string | null; createdAt: Date; verificationStatus?: string; villageOrigin?: string | null; districtOrigin?: string | null; stateOrigin?: string | null; currentCity?: string | null; isAdmin?: boolean }): UserProfile {
+    return { id: u.id, email: u.email, firstName: u.firstName, lastName: u.lastName, headline: u.headline, about: u.about, avatarUrl: u.avatarUrl, createdAt: u.createdAt.toISOString(), verificationStatus: u.verificationStatus as UserProfile['verificationStatus'], villageOrigin: u.villageOrigin, districtOrigin: u.districtOrigin, stateOrigin: u.stateOrigin, currentCity: u.currentCity, isAdmin: u.isAdmin };
   }
 
   private toExp(e: { id: string; title: string; company: string; location: string | null; startMonth: number; startYear: number; endMonth: number | null; endYear: number | null; current: boolean; description: string | null }): ExperienceItem {
@@ -103,6 +103,7 @@ export class UsersService {
   private toFullProfile(user: {
     id: string; email: string; firstName: string; lastName: string;
     headline: string | null; about: string | null; avatarUrl: string | null; createdAt: Date;
+    verificationStatus?: string; villageOrigin?: string | null; districtOrigin?: string | null; stateOrigin?: string | null; currentCity?: string | null; isAdmin?: boolean;
     experiences: { id: string; title: string; company: string; location: string | null; startMonth: number; startYear: number; endMonth: number | null; endYear: number | null; current: boolean; description: string | null }[];
     educations: { id: string; school: string; degree: string | null; field: string | null; startYear: number; endYear: number | null; current: boolean; description: string | null }[];
     skills: { id: string; name: string }[];

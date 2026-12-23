@@ -7,6 +7,13 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum VerificationStatus {
+  UNVERIFIED
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
 model User {
   id           String   @id @default(cuid())
   email        String   @unique
@@ -16,6 +23,16 @@ model User {
   headline     String?
   about        String?
   avatarUrl    String?
+  isAdmin      Boolean            @default(false)
+  verificationStatus VerificationStatus @default(UNVERIFIED)
+  villageOrigin      String?
+  districtOrigin     String?
+  stateOrigin        String?
+  currentCity        String?
+  panchayatName      String?
+  verificationDocUrl String?
+  verificationNote   String?
+  verifiedAt         DateTime?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 

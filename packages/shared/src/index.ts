@@ -6,4 +6,5 @@ export * from './types/connection';
 export * from './types/post';
 export * from './types/message';
 export * from './types/notification';
+export * from './types/verification';
 export * from './schemas/auth';
