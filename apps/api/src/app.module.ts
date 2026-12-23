@@ -4,10 +4,11 @@ import { PrismaModule } from './prisma/prisma.module';
 import { RedisModule } from './redis/redis.module';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
+import { ConnectionsModule } from './connections/connections.module';
 import { HealthController } from './health.controller';
 
 @Module({
-  imports: [PrismaModule, RedisModule, TerminusModule, AuthModule, UsersModule],
+  imports: [PrismaModule, RedisModule, TerminusModule, AuthModule, UsersModule, ConnectionsModule],
   controllers: [HealthController],
 })
 export class AppModule {}

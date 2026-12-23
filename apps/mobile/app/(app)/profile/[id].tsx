@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Image, ActivityIndicator } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { api } from '../../../src/lib/api';
 import { useAuth } from '../../../src/contexts/AuthContext';
-import type { FullProfile, ExperienceItem, EducationItem } from '@ss/shared';
+import type { FullProfile, ExperienceItem, EducationItem, ConnectionStatusResult } from '@ss/shared';
 
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
@@ -23,6 +23,9 @@ export default function ProfileScreen() {
   const router = useRouter();
   const [profile, setProfile] = useState<FullProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [connStatus, setConnStatus] = useState<ConnectionStatusResult | null>(null);
+  const [connLoading, setConnLoading] = useState(false);
+  const isOwn = me?.id === id;
 
   useEffect(() => {
     api.get<{ data: FullProfile }>(`/users/${id}`)
@@ -30,6 +33,35 @@ export default function ProfileScreen() {
       .catch(() => setProfile(null))
       .finally(() => setLoading(false));
   }, [id]);
+
+  useEffect(() => {
+    if (!me || isOwn || !id) return;
+    api.get<{ data: ConnectionStatusResult }>(`/connections/status/${id}`)
+      .then((r) => setConnStatus(r.data.data))
+      .catch(() => {});
+  }, [id, me, isOwn]);
+
+  const refreshConnStatus = useCallback(() => {
+    if (!id) return;
+    api.get<{ data: ConnectionStatusResult }>(`/connections/status/${id}`)
+      .then((r) => setConnStatus(r.data.data))
+      .catch(() => {});
+  }, [id]);
+
+  async function handleConnect() {
+    setConnLoading(true);
+    try {
+      if (!connStatus || connStatus.status === 'NONE') {
+        await api.post('/connections', { receiverId: id });
+      } else if (connStatus.status === 'PENDING' && connStatus.isSender) {
+        await api.delete(`/connections/${connStatus.connectionId}/withdraw`);
+      } else if (connStatus.status === 'PENDING' && !connStatus.isSender) {
+        await api.post(`/connections/${connStatus.connectionId}/accept`);
+      }
+      refreshConnStatus();
+    } catch {/* ignore */}
+    finally { setConnLoading(false); }
+  }
 
   if (loading) return <View style={s.center}><ActivityIndicator color="#1d4ed8" /></View>;
   if (!profile) return <View style={s.center}><Text style={s.error}>Profile not found</Text></View>;
@@ -43,7 +75,16 @@ export default function ProfileScreen() {
       {/* Header */}
       <View style={s.header}>
         <TouchableOpacity onPress={() => router.back()}><Text style={s.back}>← Back</Text></TouchableOpacity>
-        {isOwn && <TouchableOpacity onPress={() => router.push('/(app)/profile/edit')}><Text style={s.editBtn}>Edit</Text></TouchableOpacity>}
+        {isOwn
+          ? <TouchableOpacity onPress={() => router.push('/(app)/profile/edit')}><Text style={s.editBtn}>Edit</Text></TouchableOpacity>
+          : connStatus && connStatus.status !== 'ACCEPTED' && (
+            <TouchableOpacity onPress={handleConnect} disabled={connLoading} style={connStatus.status === 'NONE' ? s.connectBtn : s.pendingBtn}>
+              <Text style={connStatus.status === 'NONE' ? s.connectBtnText : s.pendingBtnText}>
+                {connLoading ? '…' : connStatus.status === 'NONE' ? 'Connect' : connStatus.isSender ? 'Pending…' : 'Accept'}
+              </Text>
+            </TouchableOpacity>
+          )
+        }
       </View>
 
       {/* Hero card */}
@@ -137,4 +178,8 @@ const s = StyleSheet.create({
   skillsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   skillChip: { backgroundColor: '#eff6ff', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 4 },
   skillText: { color: '#1d4ed8', fontSize: 12, fontWeight: '500' },
+  connectBtn: { backgroundColor: '#1d4ed8', borderRadius: 8, paddingHorizontal: 14, paddingVertical: 6 },
+  connectBtnText: { color: '#fff', fontWeight: '600', fontSize: 13 },
+  pendingBtn: { borderWidth: 1, borderColor: '#d1d5db', borderRadius: 8, paddingHorizontal: 14, paddingVertical: 6 },
+  pendingBtnText: { color: '#6b7280', fontSize: 13 },
 });

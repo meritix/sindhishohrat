@@ -16,6 +16,9 @@ export default function FeedScreen() {
       <View style={styles.header}>
         <Text style={styles.logo}>Sindhishohrat</Text>
         <View style={{ flexDirection: 'row', gap: 16 }}>
+          <TouchableOpacity onPress={() => router.push('/(app)/connections')}>
+            <Text style={styles.logoutBtn}>Connections</Text>
+          </TouchableOpacity>
           <TouchableOpacity onPress={() => router.push(`/(app)/profile/${user?.id}`)}>
             <Text style={styles.logoutBtn}>Profile</Text>
           </TouchableOpacity>

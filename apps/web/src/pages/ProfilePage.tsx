@@ -1,7 +1,8 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useParams, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { profileApi } from '../lib/profileApi';
+import { connectionsApi } from '../lib/connectionsApi';
 import type { ExperienceItem, EducationItem } from '@ss/shared';
 
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -29,6 +30,7 @@ function Avatar({ url, name, size = 20 }: { url: string | null; name: string; si
 export function ProfilePage() {
   const { id } = useParams<{ id: string }>();
   const { user: me } = useAuth();
+  const qc = useQueryClient();
 
   const { data: profile, isLoading, isError } = useQuery({
     queryKey: ['profile', id],
@@ -36,11 +38,40 @@ export function ProfilePage() {
     enabled: !!id,
   });
 
+  const isOwn = !!me && me.id === id;
+
+  const { data: connStatus } = useQuery({
+    queryKey: ['conn-status', id],
+    queryFn: () => connectionsApi.statusWith(id!),
+    enabled: !!me && !!id && !isOwn,
+  });
+
+  const invalidateConn = () => {
+    qc.invalidateQueries({ queryKey: ['conn-status', id] });
+    qc.invalidateQueries({ queryKey: ['connections'] });
+    qc.invalidateQueries({ queryKey: ['connections-suggestions'] });
+  };
+
+  const sendMut = useMutation({ mutationFn: () => connectionsApi.send(id!), onSuccess: invalidateConn });
+  const withdrawMut = useMutation({ mutationFn: () => connectionsApi.withdraw(connStatus!.connectionId!), onSuccess: invalidateConn });
+  const acceptMut = useMutation({ mutationFn: () => connectionsApi.accept(connStatus!.connectionId!), onSuccess: invalidateConn });
+
   if (isLoading) return <div className="min-h-screen flex items-center justify-center text-gray-400">Loading…</div>;
   if (isError || !profile) return <div className="min-h-screen flex items-center justify-center text-red-500">Profile not found.</div>;
 
-  const isOwn = me?.id === profile.id;
   const fullName = `${profile.firstName} ${profile.lastName}`;
+
+  function ConnectionButton() {
+    if (isOwn || !me) return null;
+    if (!connStatus || connStatus.status === 'NONE')
+      return <button onClick={() => sendMut.mutate()} disabled={sendMut.isPending} className="shrink-0 text-sm bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white font-semibold px-4 py-1.5 rounded-lg transition-colors">Connect</button>;
+    if (connStatus.status === 'ACCEPTED')
+      return <span className="shrink-0 text-sm border border-gray-300 rounded-lg px-3 py-1.5 text-gray-500">Connected</span>;
+    if (connStatus.status === 'PENDING' && connStatus.isSender)
+      return <button onClick={() => withdrawMut.mutate()} disabled={withdrawMut.isPending} className="shrink-0 text-sm border border-gray-300 rounded-lg px-3 py-1.5 text-gray-500 hover:bg-gray-50 transition-colors">Pending…</button>;
+    // receiver — can accept
+    return <button onClick={() => acceptMut.mutate()} disabled={acceptMut.isPending} className="shrink-0 text-sm bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white font-semibold px-4 py-1.5 rounded-lg transition-colors">Accept</button>;
+  }
 
   return (
     <div className="min-h-screen bg-gray-100">
@@ -63,11 +94,10 @@ export function ProfilePage() {
               {profile.headline && <p className="text-gray-600 mt-0.5">{profile.headline}</p>}
               <p className="text-xs text-gray-400 mt-1">Member since {new Date(profile.createdAt).getFullYear()}</p>
             </div>
-            {isOwn && (
-              <Link to="/profile/edit" className="shrink-0 text-sm border border-gray-300 rounded-lg px-3 py-1.5 hover:bg-gray-50 text-gray-700 transition-colors">
-                Edit profile
-              </Link>
-            )}
+            {isOwn
+              ? <Link to="/profile/edit" className="shrink-0 text-sm border border-gray-300 rounded-lg px-3 py-1.5 hover:bg-gray-50 text-gray-700 transition-colors">Edit profile</Link>
+              : <ConnectionButton />
+            }
           </div>
           {profile.about && (
             <p className="mt-4 text-sm text-gray-700 whitespace-pre-line">{profile.about}</p>
