@@ -66,7 +66,6 @@ export default function ProfileScreen() {
   if (loading) return <View style={s.center}><ActivityIndicator color="#1d4ed8" /></View>;
   if (!profile) return <View style={s.center}><Text style={s.error}>Profile not found</Text></View>;
 
-  const isOwn = me?.id === profile.id;
   const fullName = `${profile.firstName} ${profile.lastName}`;
   const initials = fullName.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
 
@@ -77,12 +76,27 @@ export default function ProfileScreen() {
         <TouchableOpacity onPress={() => router.back()}><Text style={s.back}>← Back</Text></TouchableOpacity>
         {isOwn
           ? <TouchableOpacity onPress={() => router.push('/(app)/profile/edit')}><Text style={s.editBtn}>Edit</Text></TouchableOpacity>
-          : connStatus && connStatus.status !== 'ACCEPTED' && (
-            <TouchableOpacity onPress={handleConnect} disabled={connLoading} style={connStatus.status === 'NONE' ? s.connectBtn : s.pendingBtn}>
-              <Text style={connStatus.status === 'NONE' ? s.connectBtnText : s.pendingBtnText}>
-                {connLoading ? '…' : connStatus.status === 'NONE' ? 'Connect' : connStatus.isSender ? 'Pending…' : 'Accept'}
-              </Text>
-            </TouchableOpacity>
+          : (
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              {connStatus && connStatus.status !== 'ACCEPTED' && (
+                <TouchableOpacity onPress={handleConnect} disabled={connLoading} style={connStatus.status === 'NONE' ? s.connectBtn : s.pendingBtn}>
+                  <Text style={connStatus.status === 'NONE' ? s.connectBtnText : s.pendingBtnText}>
+                    {connLoading ? '…' : connStatus.status === 'NONE' ? 'Connect' : connStatus.isSender ? 'Pending…' : 'Accept'}
+                  </Text>
+                </TouchableOpacity>
+              )}
+              {me && (
+                <TouchableOpacity
+                  style={s.msgBtn}
+                  onPress={async () => {
+                    const r = await api.post<{ data: { id: string } }>('/conversations', { otherUserId: id });
+                    router.push(`/(app)/messages/${r.data.data.id}`);
+                  }}
+                >
+                  <Text style={s.msgBtnText}>Message</Text>
+                </TouchableOpacity>
+              )}
+            </View>
           )
         }
       </View>
@@ -182,4 +196,6 @@ const s = StyleSheet.create({
   connectBtnText: { color: '#fff', fontWeight: '600', fontSize: 13 },
   pendingBtn: { borderWidth: 1, borderColor: '#d1d5db', borderRadius: 8, paddingHorizontal: 14, paddingVertical: 6 },
   pendingBtnText: { color: '#6b7280', fontSize: 13 },
+  msgBtn: { borderWidth: 1, borderColor: '#1d4ed8', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6 },
+  msgBtnText: { color: '#1d4ed8', fontSize: 13, fontWeight: '600' },
 });

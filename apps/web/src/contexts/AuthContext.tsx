@@ -8,6 +8,7 @@ interface AuthState {
 }
 
 interface AuthContextValue extends AuthState {
+  accessToken: string | null;
   login: (tokens: AuthTokens) => void;
   logout: () => Promise<void>;
 }
@@ -16,6 +17,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<AuthState>({ user: null, loading: true });
+  const [accessToken, setAccessToken] = useState<string | null>(() => sessionStorage.getItem('accessToken'));
 
   useEffect(() => {
     const token = sessionStorage.getItem('accessToken');
@@ -31,6 +33,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const login = useCallback((tokens: AuthTokens) => {
     sessionStorage.setItem('accessToken', tokens.accessToken);
     localStorage.setItem('refreshToken', tokens.refreshToken);
+    setAccessToken(tokens.accessToken);
     setState({ user: tokens.user, loading: false });
   }, []);
 
@@ -41,11 +44,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     sessionStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');
+    setAccessToken(null);
     setState({ user: null, loading: false });
   }, []);
 
   return (
-    <AuthContext.Provider value={{ ...state, login, logout }}>
+    <AuthContext.Provider value={{ ...state, accessToken, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

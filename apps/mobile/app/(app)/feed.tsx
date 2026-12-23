@@ -109,6 +109,9 @@ export default function FeedScreen() {
           <TouchableOpacity onPress={() => router.push('/(app)/connections')}>
             <Text style={s.navBtn}>Connections</Text>
           </TouchableOpacity>
+          <TouchableOpacity onPress={() => router.push('/(app)/messages')}>
+            <Text style={s.navBtn}>Messages</Text>
+          </TouchableOpacity>
           <TouchableOpacity onPress={() => router.push(`/(app)/profile/${user?.id}`)}>
             <Text style={s.navBtn}>Profile</Text>
           </TouchableOpacity>

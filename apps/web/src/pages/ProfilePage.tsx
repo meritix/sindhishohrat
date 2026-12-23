@@ -1,8 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { profileApi } from '../lib/profileApi';
 import { connectionsApi } from '../lib/connectionsApi';
+import { messagesApi } from '../lib/messagesApi';
 import type { ExperienceItem, EducationItem } from '@ss/shared';
 
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -31,6 +32,7 @@ export function ProfilePage() {
   const { id } = useParams<{ id: string }>();
   const { user: me } = useAuth();
   const qc = useQueryClient();
+  const navigate = useNavigate();
 
   const { data: profile, isLoading, isError } = useQuery({
     queryKey: ['profile', id],
@@ -96,7 +98,22 @@ export function ProfilePage() {
             </div>
             {isOwn
               ? <Link to="/profile/edit" className="shrink-0 text-sm border border-gray-300 rounded-lg px-3 py-1.5 hover:bg-gray-50 text-gray-700 transition-colors">Edit profile</Link>
-              : <ConnectionButton />
+              : (
+                <div className="flex gap-2">
+                  <ConnectionButton />
+                  {me && (
+                    <button
+                      onClick={async () => {
+                        const conv = await messagesApi.getOrCreate(id!);
+                        navigate(`/messages?conv=${conv.id}`);
+                      }}
+                      className="shrink-0 text-sm border border-blue-700 text-blue-700 hover:bg-blue-50 font-semibold px-3 py-1.5 rounded-lg transition-colors"
+                    >
+                      Message
+                    </button>
+                  )}
+                </div>
+              )
             }
           </div>
           {profile.about && (
