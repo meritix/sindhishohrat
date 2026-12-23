@@ -106,6 +106,9 @@ export default function FeedScreen() {
       <View style={s.header}>
         <Text style={s.logo}>Sindhishohrat</Text>
         <View style={{ flexDirection: 'row', gap: 16 }}>
+          <TouchableOpacity onPress={() => router.push('/(app)/search')}>
+            <Text style={s.navBtn}>🔍</Text>
+          </TouchableOpacity>
           <TouchableOpacity onPress={() => router.push('/(app)/connections')}>
             <Text style={s.navBtn}>Connections</Text>
           </TouchableOpacity>

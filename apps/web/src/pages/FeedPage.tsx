@@ -40,8 +40,14 @@ export function FeedPage() {
   return (
     <div className="min-h-screen bg-gray-100">
       <header className="bg-white border-b border-gray-200 px-6 py-3 flex items-center justify-between sticky top-0 z-10">
-        <span className="text-lg font-bold text-blue-700">Sindhishohrat</span>
-        <div className="flex items-center gap-4">
+        <Link to="/feed" className="text-lg font-bold text-blue-700 shrink-0">Sindhishohrat</Link>
+        <form onSubmit={(e) => { e.preventDefault(); const q = (e.currentTarget.elements.namedItem('q') as HTMLInputElement).value.trim(); if (q) navigate(`/search?q=${encodeURIComponent(q)}`); }} className="flex-1 max-w-md mx-6">
+          <div className="relative">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">🔍</span>
+            <input name="q" className="w-full border border-gray-200 rounded-xl pl-9 pr-4 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50" placeholder="Search people and posts…" />
+          </div>
+        </form>
+        <div className="flex items-center gap-4 shrink-0">
           <Link to="/connections" className="text-sm text-gray-500 hover:text-gray-800">Connections</Link>
           <Link to="/messages" className="text-sm text-gray-500 hover:text-gray-800">Messages</Link>
           <NotificationsBell />
