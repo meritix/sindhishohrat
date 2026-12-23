@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Sindhishohrat",
+    "slug": "sindhishohrat",
+    "version": "1.0.0",
+    "scheme": "ss",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1d4ed8"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.sindhishohrat.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1d4ed8"
+      },
+      "package": "com.sindhishohrat.app"
+    },
+    "plugins": ["expo-router"]
+  }
+}
