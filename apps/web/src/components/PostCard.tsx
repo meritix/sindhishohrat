@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient, InfiniteData } from '@tanstack/react-query';
 import { postsApi } from '../lib/postsApi';
 import { useAuth } from '../contexts/AuthContext';
+import { Avatar } from './Avatar';
+import { ThumbUpIcon, CommentIcon, ShareIcon, XIcon } from './Icons';
 import type { PostItem, CommentItem, FeedResponse } from '@ss/shared';
 
 function timeAgo(iso: string) {
@@ -13,12 +15,6 @@ function timeAgo(iso: string) {
   const h = Math.floor(m / 60);
   if (h < 24) return `${h}h`;
   return `${Math.floor(h / 24)}d`;
-}
-
-function Avatar({ url, name, size = 10 }: { url: string | null; name: string; size?: number }) {
-  const initials = name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
-  if (url) return <img src={url} alt={name} className={`w-${size} h-${size} rounded-full object-cover shrink-0`} />;
-  return <div className={`w-${size} h-${size} rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm shrink-0`}>{initials}</div>;
 }
 
 function updateFeedPost(qc: ReturnType<typeof useQueryClient>, postId: string, updater: (p: PostItem) => PostItem) {
@@ -45,7 +41,6 @@ export function PostCard({ post }: { post: PostItem }) {
   const likeMut = useMutation({
     mutationFn: () => postsApi.toggleLike(post.id),
     onMutate: () => {
-      // optimistic update
       const next = !liked;
       setLiked(next);
       setLikesCount((c) => c + (next ? 1 : -1));
@@ -89,58 +84,97 @@ export function PostCard({ post }: { post: PostItem }) {
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 p-5">
+    <div className="card card-hover overflow-hidden">
       {/* Author row */}
-      <div className="flex items-start gap-3">
-        <Link to={`/profile/${post.author.id}`}>
-          <Avatar url={post.author.avatarUrl} name={authorName} size={10} />
-        </Link>
-        <div className="flex-1 min-w-0">
-          <Link to={`/profile/${post.author.id}`} className="font-semibold text-gray-900 text-sm hover:underline">{authorName}</Link>
-          {post.author.headline && <p className="text-xs text-gray-500 truncate">{post.author.headline}</p>}
-          <p className="text-xs text-gray-400">{timeAgo(post.createdAt)}</p>
+      <div className="p-5 pb-3">
+        <div className="flex items-start gap-3">
+          <Link to={`/profile/${post.author.id}`}>
+            <Avatar url={post.author.avatarUrl} name={authorName} size="md" />
+          </Link>
+          <div className="flex-1 min-w-0">
+            <Link to={`/profile/${post.author.id}`} className="font-bold text-slate-900 text-sm hover:text-blue-700 hover:underline">{authorName}</Link>
+            {post.author.headline && <p className="text-xs text-slate-500 truncate">{post.author.headline}</p>}
+            <p className="text-xs text-slate-400 mt-0.5">{timeAgo(post.createdAt)}</p>
+          </div>
+          {isOwn && (
+            <button
+              onClick={() => delPostMut.mutate()}
+              disabled={delPostMut.isPending}
+              className="text-slate-300 hover:text-red-400 transition-colors p-1 rounded-full hover:bg-red-50"
+              title="Delete post"
+            >
+              <XIcon className="w-4 h-4" />
+            </button>
+          )}
         </div>
-        {isOwn && (
-          <button onClick={() => delPostMut.mutate()} className="text-gray-300 hover:text-red-400 text-lg leading-none transition-colors" title="Delete post">×</button>
-        )}
+
+        {/* Content */}
+        <p className="mt-3 text-sm text-slate-800 whitespace-pre-line leading-relaxed">{post.content}</p>
       </div>
 
-      {/* Content */}
-      <p className="mt-3 text-sm text-gray-800 whitespace-pre-line leading-relaxed">{post.content}</p>
+      {/* Stats row */}
+      {(likesCount > 0 || post.commentsCount > 0) && (
+        <div className="px-5 py-2 flex items-center justify-between text-xs text-slate-400 border-b border-slate-100">
+          {likesCount > 0 && (
+            <span className="flex items-center gap-1">
+              <span className="w-4 h-4 rounded-full bg-blue-600 flex items-center justify-center">
+                <ThumbUpIcon className="w-2.5 h-2.5 text-white" />
+              </span>
+              {likesCount}
+            </span>
+          )}
+          {post.commentsCount > 0 && (
+            <button
+              onClick={() => setShowComments((v) => !v)}
+              className="ml-auto hover:underline hover:text-blue-700"
+            >
+              {post.commentsCount} comment{post.commentsCount !== 1 ? 's' : ''}
+            </button>
+          )}
+        </div>
+      )}
 
-      {/* Actions */}
-      <div className="mt-3 flex items-center gap-4 pt-3 border-t border-gray-100">
-        <button
+      {/* Action bar */}
+      <div className="px-2 py-1 flex items-center gap-1">
+        <ActionBtn
+          active={liked}
+          icon={<ThumbUpIcon />}
+          label={liked ? 'Liked' : 'Like'}
           onClick={() => likeMut.mutate()}
           disabled={likeMut.isPending}
-          className={`flex items-center gap-1.5 text-sm transition-colors ${liked ? 'text-blue-700 font-semibold' : 'text-gray-500 hover:text-blue-700'}`}
-        >
-          <span>{liked ? '👍' : '👍'}</span>
-          <span>{likesCount > 0 ? likesCount : ''} Like{likesCount !== 1 ? 's' : ''}</span>
-        </button>
-        <button
+          activeClass="text-blue-700 bg-blue-50"
+        />
+        <ActionBtn
+          icon={<CommentIcon />}
+          label="Comment"
           onClick={() => setShowComments((v) => !v)}
-          className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-blue-700 transition-colors"
-        >
-          <span>💬</span>
-          <span>{post.commentsCount > 0 ? post.commentsCount : ''} Comment{post.commentsCount !== 1 ? 's' : ''}</span>
-        </button>
+        />
+        <ActionBtn
+          icon={<ShareIcon />}
+          label="Share"
+          onClick={() => {}}
+        />
       </div>
 
       {/* Comments section */}
       {showComments && (
-        <div className="mt-3 space-y-3">
-          {comments.map((c: CommentItem) => (
+        <div className="px-5 pb-4 pt-2 border-t border-slate-100 space-y-3">
+          {(comments as CommentItem[]).map((c) => (
             <CommentRow key={c.id} comment={c} meId={me?.id} onDelete={() => delCommentMut.mutate(c.id)} />
           ))}
           <form onSubmit={submitComment} className="flex gap-2 items-center mt-2">
+            <Avatar url={me?.avatarUrl} name={me ? `${me.firstName} ${me.lastName}` : 'U'} size="sm" />
             <input
-              className="flex-1 border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="Write a comment…"
+              className="flex-1 input-field !rounded-full py-2"
+              placeholder="Add a comment…"
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
             />
-            <button type="submit" disabled={!commentText.trim() || commentMut.isPending} className="bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors">
+            <button
+              type="submit"
+              disabled={!commentText.trim() || commentMut.isPending}
+              className="btn-primary py-2"
+            >
               Post
             </button>
           </form>
@@ -150,19 +184,39 @@ export function PostCard({ post }: { post: PostItem }) {
   );
 }
 
+function ActionBtn({ icon, label, onClick, active, disabled, activeClass = '' }: {
+  icon: React.ReactNode; label: string; onClick: () => void;
+  active?: boolean; disabled?: boolean; activeClass?: string;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className={`flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-semibold rounded-xl transition-colors ${
+        active ? activeClass : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800'
+      }`}
+    >
+      {icon}
+      {label}
+    </button>
+  );
+}
+
 function CommentRow({ comment, meId, onDelete }: { comment: CommentItem; meId?: string; onDelete: () => void }) {
   const name = `${comment.author.firstName} ${comment.author.lastName}`;
   return (
-    <div className="flex gap-2 items-start">
+    <div className="flex gap-2.5 items-start">
       <Link to={`/profile/${comment.author.id}`}>
-        <Avatar url={comment.author.avatarUrl} name={name} size={7} />
+        <Avatar url={comment.author.avatarUrl} name={name} size="sm" />
       </Link>
-      <div className="flex-1 bg-gray-50 rounded-xl px-3 py-2">
-        <Link to={`/profile/${comment.author.id}`} className="text-xs font-semibold text-gray-800 hover:underline">{name}</Link>
-        <p className="text-xs text-gray-700 mt-0.5">{comment.content}</p>
+      <div className="flex-1 bg-slate-50 rounded-2xl px-3.5 py-2.5">
+        <Link to={`/profile/${comment.author.id}`} className="text-xs font-bold text-slate-800 hover:underline">{name}</Link>
+        <p className="text-xs text-slate-700 mt-0.5 leading-relaxed">{comment.content}</p>
       </div>
       {meId === comment.author.id && (
-        <button onClick={onDelete} className="text-gray-300 hover:text-red-400 text-base leading-none mt-1 transition-colors" title="Delete">×</button>
+        <button onClick={onDelete} className="text-slate-300 hover:text-red-400 transition-colors p-1" title="Delete">
+          <XIcon className="w-3.5 h-3.5" />
+        </button>
       )}
     </div>
   );

@@ -183,15 +183,20 @@ export function EditProfilePage() {
   const fullName = profile ? `${profile.firstName} ${profile.lastName}` : '';
 
   return (
-    <div className="min-h-screen bg-gray-100">
-      <header className="bg-white border-b border-gray-200 px-6 py-3 flex items-center justify-between">
-        <Link to="/feed" className="text-lg font-bold text-blue-700">Sindhishohrat</Link>
-        <Link to={`/profile/${me?.id}`} className="text-sm text-gray-500 hover:text-gray-800">View profile</Link>
+    <div className="min-h-screen bg-[#EEF2F8]">
+      <header className="bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between shadow-sm sticky top-0 z-40">
+        <Link to="/feed" className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-lg gradient-brand flex items-center justify-center">
+            <span className="text-white font-black text-base leading-none">S</span>
+          </div>
+          <span className="text-base font-black text-slate-900">Sindhishohrat</span>
+        </Link>
+        <Link to={`/profile/${me?.id}`} className="btn-secondary text-sm">View profile</Link>
       </header>
 
       <main className="max-w-2xl mx-auto py-6 px-4 space-y-4">
         {/* Avatar + basic info */}
-        <div className="bg-white rounded-2xl border border-gray-200 p-6 space-y-4">
+        <div className="card p-6 space-y-4">
           <h2 className="font-semibold text-gray-900">Basic info</h2>
           <div className="flex items-center gap-4">
             <div className="relative cursor-pointer group" onClick={() => fileRef.current?.click()}>
@@ -225,7 +230,7 @@ export function EditProfilePage() {
         </div>
 
         {/* Experience */}
-        <div className="bg-white rounded-2xl border border-gray-200 p-6 space-y-3">
+        <div className="card p-6 space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold text-gray-900">Experience</h2>
             <button className={btn('secondary')} onClick={() => { setShowExpForm(true); setEditingExp(null); }}>+ Add</button>
@@ -260,7 +265,7 @@ export function EditProfilePage() {
         </div>
 
         {/* Education */}
-        <div className="bg-white rounded-2xl border border-gray-200 p-6 space-y-3">
+        <div className="card p-6 space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold text-gray-900">Education</h2>
             <button className={btn('secondary')} onClick={() => { setShowEduForm(true); setEditingEdu(null); }}>+ Add</button>
@@ -295,7 +300,7 @@ export function EditProfilePage() {
         </div>
 
         {/* Skills */}
-        <div className="bg-white rounded-2xl border border-gray-200 p-6 space-y-3">
+        <div className="card p-6 space-y-3">
           <h2 className="font-semibold text-gray-900">Skills</h2>
           <div className="flex gap-2">
             <input

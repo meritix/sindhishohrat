@@ -1,17 +1,20 @@
 import { useState, FormEvent } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../contexts/AuthContext';
 import { postsApi } from '../lib/postsApi';
 import { PostCard } from '../components/PostCard';
-import { NotificationsBell } from '../components/NotificationsBell';
+import { Layout } from '../components/Layout';
+import { LeftSidebar } from '../components/LeftSidebar';
+import { RightSidebar } from '../components/RightSidebar';
+import { Avatar } from '../components/Avatar';
+import { ImageIcon, VideoIcon, CalendarIcon } from '../components/Icons';
 import type { FeedResponse } from '@ss/shared';
 
 export function FeedPage() {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
   const qc = useQueryClient();
   const [draft, setDraft] = useState('');
+  const [focused, setFocused] = useState(false);
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = useInfiniteQuery<FeedResponse>({
     queryKey: ['feed'],
@@ -22,88 +25,139 @@ export function FeedPage() {
 
   const createMut = useMutation({
     mutationFn: (content: string) => postsApi.create(content),
-    onSuccess: () => { setDraft(''); qc.invalidateQueries({ queryKey: ['feed'] }); },
+    onSuccess: () => { setDraft(''); setFocused(false); qc.invalidateQueries({ queryKey: ['feed'] }); },
   });
 
   const posts = data?.pages.flatMap((p) => p.posts) ?? [];
-
-  async function handleLogout() { await logout(); navigate('/login'); }
+  const fullName = user ? `${user.firstName} ${user.lastName}` : '';
 
   function submitPost(e: FormEvent) {
     e.preventDefault();
     if (draft.trim()) createMut.mutate(draft.trim());
   }
 
-  const authorName = user ? `${user.firstName} ${user.lastName}` : '';
-  const initials = authorName.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
-
   return (
-    <div className="min-h-screen bg-gray-100">
-      <header className="bg-white border-b border-gray-200 px-6 py-3 flex items-center justify-between sticky top-0 z-10">
-        <Link to="/feed" className="text-lg font-bold text-blue-700 shrink-0">Sindhishohrat</Link>
-        <form onSubmit={(e) => { e.preventDefault(); const q = (e.currentTarget.elements.namedItem('q') as HTMLInputElement).value.trim(); if (q) navigate(`/search?q=${encodeURIComponent(q)}`); }} className="flex-1 max-w-md mx-6">
-          <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">🔍</span>
-            <input name="q" className="w-full border border-gray-200 rounded-xl pl-9 pr-4 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50" placeholder="Search people and posts…" />
-          </div>
-        </form>
-        <div className="flex items-center gap-4 shrink-0">
-          <Link to="/connections" className="text-sm text-gray-500 hover:text-gray-800">Connections</Link>
-          <Link to="/messages" className="text-sm text-gray-500 hover:text-gray-800">Messages</Link>
-          <NotificationsBell />
-          <Link to={`/profile/${user?.id}`} className="text-sm text-gray-600 hover:underline">{authorName}</Link>
-          <button onClick={handleLogout} className="text-sm text-gray-500 hover:text-gray-800 transition-colors">Sign out</button>
-        </div>
-      </header>
+    <Layout>
+      <div className="max-w-screen-xl mx-auto px-4 py-5 flex gap-5 items-start">
+        <LeftSidebar />
 
-      <main className="max-w-2xl mx-auto py-6 px-4 space-y-4">
-        {/* Create post */}
-        <form onSubmit={submitPost} className="bg-white rounded-2xl border border-gray-200 p-4">
-          <div className="flex gap-3">
-            {user?.avatarUrl
-              ? <img src={user.avatarUrl} alt={authorName} className="w-10 h-10 rounded-full object-cover shrink-0" />
-              : <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm shrink-0">{initials}</div>
-            }
-            <textarea
-              className="flex-1 resize-none border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[72px]"
-              placeholder="Share something with your network…"
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              maxLength={3000}
-            />
+        {/* Main Feed */}
+        <main className="flex-1 min-w-0 space-y-3">
+          {/* Post Composer */}
+          <div className="card p-4">
+            <div className="flex gap-3">
+              <Avatar url={user?.avatarUrl} name={fullName || 'U'} size="md" className="shrink-0 mt-0.5" />
+              <form onSubmit={submitPost} className="flex-1">
+                <textarea
+                  className={`w-full resize-none rounded-2xl border px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none transition-all duration-200 ${
+                    focused
+                      ? 'border-blue-500 ring-2 ring-blue-100 min-h-[100px] bg-white'
+                      : 'border-slate-200 bg-slate-50 min-h-[46px]'
+                  }`}
+                  placeholder="Share something with your network…"
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  onFocus={() => setFocused(true)}
+                  maxLength={3000}
+                />
+                {(focused || draft) && (
+                  <div className="flex items-center justify-between mt-3">
+                    <div className="flex gap-1">
+                      <ComposerAction icon={<ImageIcon className="w-4 h-4" />} label="Photo" />
+                      <ComposerAction icon={<VideoIcon className="w-4 h-4" />} label="Video" />
+                      <ComposerAction icon={<CalendarIcon className="w-4 h-4" />} label="Event" />
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {draft.length > 0 && (
+                        <span className="text-xs text-slate-400">{draft.length}/3000</span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => { setDraft(''); setFocused(false); }}
+                        className="text-sm text-slate-500 hover:text-slate-700 px-3 py-1.5 rounded-full transition-colors"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={!draft.trim() || createMut.isPending}
+                        className="btn-primary"
+                      >
+                        {createMut.isPending ? 'Posting…' : 'Post'}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </form>
+            </div>
+            {!focused && !draft && (
+              <div className="flex gap-1 mt-3 ml-13 pl-1">
+                <ComposerAction icon={<ImageIcon className="w-4 h-4" />} label="Photo" onClick={() => setFocused(true)} />
+                <ComposerAction icon={<VideoIcon className="w-4 h-4" />} label="Video" onClick={() => setFocused(true)} />
+                <ComposerAction icon={<CalendarIcon className="w-4 h-4" />} label="Event" onClick={() => setFocused(true)} />
+              </div>
+            )}
           </div>
-          <div className="flex justify-end mt-2">
-            <button
-              type="submit"
-              disabled={!draft.trim() || createMut.isPending}
-              className="bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white text-sm font-semibold px-5 py-1.5 rounded-lg transition-colors"
-            >
-              {createMut.isPending ? 'Posting…' : 'Post'}
-            </button>
-          </div>
-        </form>
 
-        {/* Feed */}
-        {isLoading && <div className="text-center text-gray-400 py-10">Loading feed…</div>}
-        {!isLoading && posts.length === 0 && (
-          <div className="bg-white rounded-2xl border border-gray-200 p-10 text-center text-gray-400">
-            Nothing here yet — connect with people or write the first post!
-          </div>
-        )}
-        {posts.map((post) => <PostCard key={post.id} post={post} />)}
+          {/* Feed */}
+          {isLoading && (
+            <div className="space-y-3">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="card p-5 animate-pulse">
+                  <div className="flex gap-3">
+                    <div className="w-10 h-10 rounded-full bg-slate-200" />
+                    <div className="flex-1 space-y-2">
+                      <div className="h-3 bg-slate-200 rounded w-32" />
+                      <div className="h-2 bg-slate-200 rounded w-24" />
+                    </div>
+                  </div>
+                  <div className="mt-4 space-y-2">
+                    <div className="h-3 bg-slate-200 rounded" />
+                    <div className="h-3 bg-slate-200 rounded w-5/6" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
 
-        {hasNextPage && (
-          <div className="text-center">
-            <button
-              onClick={() => fetchNextPage()}
-              disabled={isFetchingNextPage}
-              className="text-blue-700 text-sm hover:underline disabled:opacity-50"
-            >
-              {isFetchingNextPage ? 'Loading…' : 'Show more'}
-            </button>
-          </div>
-        )}
-      </main>
-    </div>
+          {!isLoading && posts.length === 0 && (
+            <div className="card p-12 text-center">
+              <div className="text-4xl mb-3">👋</div>
+              <h3 className="font-bold text-slate-900 mb-1">Your feed is empty</h3>
+              <p className="text-sm text-slate-500">Connect with people or write your first post!</p>
+            </div>
+          )}
+
+          {posts.map((post) => <PostCard key={post.id} post={post} />)}
+
+          {hasNextPage && (
+            <div className="text-center py-2">
+              <button
+                onClick={() => fetchNextPage()}
+                disabled={isFetchingNextPage}
+                className="btn-ghost text-blue-700 hover:bg-blue-50"
+              >
+                {isFetchingNextPage ? 'Loading…' : 'Show more posts'}
+              </button>
+            </div>
+          )}
+        </main>
+
+        <RightSidebar />
+      </div>
+    </Layout>
+  );
+}
+
+function ComposerAction({ icon, label, onClick }: { icon: React.ReactNode; label: string; onClick?: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-blue-700 hover:bg-blue-50 px-3 py-2 rounded-lg transition-colors"
+    >
+      {icon}
+      {label}
+    </button>
   );
 }
