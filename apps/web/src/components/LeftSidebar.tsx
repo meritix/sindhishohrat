@@ -47,7 +47,8 @@ export function LeftSidebar() {
 
       {/* Quick Links */}
       <div className="card px-4 py-3 space-y-1">
-        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Discover</p>
+        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Community</p>
+        <SideLink icon={<span>🏆</span>} label="Wall of Fame" to="/wall-of-fame" />
         <SideLink icon={<StarIcon className="w-4 h-4" />} label="People you may know" to="/connections?tab=suggestions" />
         <SideLink icon={<BriefcaseIcon className="w-4 h-4" />} label="Opportunities" to="/connections" />
         <SideLink icon={<TrendingIcon className="w-4 h-4" />} label="Trending posts" to="/feed" />

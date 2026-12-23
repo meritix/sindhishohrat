@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { verificationApi } from '../lib/verificationApi';
+import { achievementsApi } from '../lib/achievementsApi';
 import { Avatar } from '../components/Avatar';
 import { CheckIcon, XIcon } from '../components/Icons';
-import type { AdminVerificationItem } from '@ss/shared';
+import type { AdminVerificationItem, AchievementItem } from '@ss/shared';
+import { EXAM_LABELS, EXAM_EMOJI } from '@ss/shared';
 
 function timeAgo(iso: string) {
   const diff = Date.now() - new Date(iso).getTime();
@@ -15,15 +17,31 @@ function timeAgo(iso: string) {
 }
 
 export function AdminPage() {
+  const [section, setSection] = useState<'verification' | 'achievements'>('verification');
   const [tab, setTab] = useState<'queue' | 'all'>('queue');
   const [rejectId, setRejectId] = useState<string | null>(null);
   const [rejectNote, setRejectNote] = useState('');
+  const [achRejectId, setAchRejectId] = useState<string | null>(null);
+  const [achRejectNote, setAchRejectNote] = useState('');
   const qc = useQueryClient();
 
   const { data: stats } = useQuery({ queryKey: ['admin-stats'], queryFn: verificationApi.adminStats });
   const { data: queue = [], isLoading } = useQuery({
     queryKey: ['admin-queue', tab],
     queryFn: () => verificationApi.adminQueue(tab === 'queue' ? 'PENDING' : 'ALL'),
+  });
+  const { data: achQueue = [], isLoading: achLoading } = useQuery({
+    queryKey: ['admin-ach-queue'],
+    queryFn: achievementsApi.adminQueue,
+  });
+
+  const achApproveMut = useMutation({
+    mutationFn: (id: string) => achievementsApi.adminApprove(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-ach-queue'] }),
+  });
+  const achRejectMut = useMutation({
+    mutationFn: ({ id, note }: { id: string; note: string }) => achievementsApi.adminReject(id, note),
+    onSuccess: () => { setAchRejectId(null); setAchRejectNote(''); qc.invalidateQueries({ queryKey: ['admin-ach-queue'] }); },
   });
 
   const approveMut = useMutation({
@@ -65,8 +83,65 @@ export function AdminPage() {
           ))}
         </div>
 
+        {/* Section tabs */}
+        <div className="flex gap-2">
+          {(['verification', 'achievements'] as const).map(s => (
+            <button key={s} onClick={() => setSection(s)} className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${section === s ? 'gradient-brand text-white shadow-lg shadow-blue-200' : 'card text-slate-600 hover:text-slate-900'}`}>
+              {s === 'verification' ? '🏘️ Village Verification' : '🏆 Achievement Queue'}{s === 'achievements' && achQueue.length > 0 ? ` (${achQueue.length})` : ''}
+            </button>
+          ))}
+        </div>
+
+        {/* Achievement Queue */}
+        {section === 'achievements' && (
+          <div className="card overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-100">
+              <h2 className="font-bold text-slate-900">Achievement Verification Queue</h2>
+            </div>
+            {achLoading && <div className="p-8 text-center text-slate-400">Loading…</div>}
+            {!achLoading && achQueue.length === 0 && (
+              <div className="p-12 text-center">
+                <div className="text-4xl mb-3">🎉</div>
+                <p className="font-bold text-slate-900">Queue is clear!</p>
+              </div>
+            )}
+            <div className="divide-y divide-slate-100">
+              {achQueue.map((item: AchievementItem) => (
+                <div key={item.id} className="px-5 py-4">
+                  <div className="flex items-start gap-4">
+                    <div className="w-12 h-12 rounded-2xl gradient-brand flex items-center justify-center text-2xl shrink-0">{EXAM_EMOJI[item.examType]}</div>
+                    <div className="flex-1 min-w-0">
+                      <div className="font-bold text-slate-900">{item.user.firstName} {item.user.lastName}</div>
+                      <div className="text-sm text-blue-700 font-semibold">{item.examName || EXAM_LABELS[item.examType]} · {item.year}{item.rank ? ` · Rank #${item.rank}` : ''}</div>
+                      {item.description && <p className="text-sm text-slate-600 mt-1">{item.description}</p>}
+                      {item.proofUrl && <a href={item.proofUrl} target="_blank" rel="noreferrer" className="text-xs text-blue-700 hover:underline font-medium mt-1 inline-block">📎 View proof →</a>}
+                    </div>
+                    <div className="flex gap-2 shrink-0">
+                      <button onClick={() => achApproveMut.mutate(item.id)} disabled={achApproveMut.isPending} className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl disabled:opacity-50">
+                        <CheckIcon className="w-3.5 h-3.5" /> Approve
+                      </button>
+                      <button onClick={() => setAchRejectId(item.id)} className="flex items-center gap-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-2 rounded-xl">
+                        <XIcon className="w-3.5 h-3.5" /> Reject
+                      </button>
+                    </div>
+                  </div>
+                  {achRejectId === item.id && (
+                    <div className="mt-3 bg-red-50 border border-red-200 rounded-xl p-4 space-y-3">
+                      <textarea value={achRejectNote} onChange={e => setAchRejectNote(e.target.value)} className="w-full input-field min-h-[60px] resize-none" placeholder="Reason for rejection…" />
+                      <div className="flex gap-2">
+                        <button onClick={() => achRejectMut.mutate({ id: item.id, note: achRejectNote })} disabled={achRejectNote.length < 5 || achRejectMut.isPending} className="bg-red-600 text-white text-xs font-bold px-4 py-2 rounded-xl disabled:opacity-50">Confirm Rejection</button>
+                        <button onClick={() => setAchRejectId(null)} className="text-xs text-slate-500 px-3">Cancel</button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Verification Queue */}
-        <div className="card overflow-hidden">
+        {section === 'verification' && <div className="card overflow-hidden">
           <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
             <h2 className="font-bold text-slate-900">Village Verification Queue</h2>
             <div className="flex gap-1 bg-slate-100 p-1 rounded-xl">
@@ -164,7 +239,7 @@ export function AdminPage() {
               </div>
             ))}
           </div>
-        </div>
+        </div>}
       </div>
     </div>
   );

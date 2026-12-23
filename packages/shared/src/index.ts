@@ -7,4 +7,5 @@ export * from './types/post';
 export * from './types/message';
 export * from './types/notification';
 export * from './types/verification';
+export * from './types/achievement';
 export * from './schemas/auth';

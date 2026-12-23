@@ -37,6 +37,7 @@ model User {
   updatedAt    DateTime @updatedAt
 
   refreshTokens       RefreshToken[]
+  achievements        Achievement[]
   experiences         Experience[]
   educations          Education[]
   skills              Skill[]
@@ -51,6 +52,45 @@ model User {
   triggeredNotifications   Notification[] @relation("notif_actor")
 
   @@map("users")
+}
+
+enum ExamType {
+  UPSC
+  NEET
+  JEE_MAINS
+  JEE_ADVANCED
+  CA
+  CLAT
+  GATE
+  NDA
+  SSC
+  BANKING
+  OTHER
+}
+
+enum AchievementStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+model Achievement {
+  id               String            @id @default(cuid())
+  userId           String
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  examType         ExamType
+  examName         String?
+  rank             Int?
+  year             Int
+  description      String?
+  proofUrl         String?
+  status           AchievementStatus @default(PENDING)
+  verificationNote String?
+  verifiedAt       DateTime?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@map("achievements")
 }
 
 model RefreshToken {

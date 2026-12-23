@@ -11,6 +11,8 @@ import { MessagesPage } from './pages/MessagesPage';
 import { SearchPage } from './pages/SearchPage';
 import { VerificationPage } from './pages/VerificationPage';
 import { AdminPage } from './pages/AdminPage';
+import { WallOfFamePage } from './pages/WallOfFamePage';
+import { SubmitAchievementPage } from './pages/SubmitAchievementPage';
 
 export default function App() {
   return (
@@ -26,6 +28,8 @@ export default function App() {
         <Route path="/search" element={<ProtectedRoute><SearchPage /></ProtectedRoute>} />
         <Route path="/verify" element={<ProtectedRoute><VerificationPage /></ProtectedRoute>} />
         <Route path="/admin" element={<ProtectedRoute><AdminPage /></ProtectedRoute>} />
+        <Route path="/wall-of-fame" element={<WallOfFamePage />} />
+        <Route path="/achievements/submit" element={<ProtectedRoute><SubmitAchievementPage /></ProtectedRoute>} />
         <Route path="/" element={<Navigate to="/feed" replace />} />
       </Routes>
     </AuthProvider>
