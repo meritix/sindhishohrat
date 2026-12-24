@@ -43,6 +43,8 @@ model User {
   sentMentorRequests  MentorRequest[] @relation("menteeships")
   receivedMentorRequests MentorRequest[] @relation("mentoring")
   bookListings        Book[]          @relation("book_listings")
+  campaigns           Campaign[]      @relation("campaign_creator")
+  donations           Donation[]      @relation("donations_made")
   createdGroups       Group[]         @relation("group_creator")
   groupMemberships    GroupMember[]
   groupPosts          GroupPost[]     @relation("group_posts")
@@ -101,6 +103,45 @@ model Achievement {
   updatedAt        DateTime          @updatedAt
 
   @@map("achievements")
+}
+
+enum CampaignStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+model Campaign {
+  id          String         @id @default(cuid())
+  title       String
+  description String
+  goalAmount  Int
+  imageUrl    String?
+  status      CampaignStatus @default(ACTIVE)
+  endDate     DateTime?
+  createdById String
+  createdBy   User           @relation("campaign_creator", fields: [createdById], references: [id], onDelete: Cascade)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  donations Donation[]
+
+  @@map("campaigns")
+}
+
+model Donation {
+  id          String   @id @default(cuid())
+  campaignId  String
+  donorId     String
+  amount      Int
+  message     String?
+  isAnonymous Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  donor    User     @relation("donations_made", fields: [donorId], references: [id], onDelete: Cascade)
+
+  @@map("donations")
 }
 
 enum BookCondition {

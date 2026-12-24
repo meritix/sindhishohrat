@@ -13,4 +13,5 @@ export * from './types/institution';
 export * from './types/mentor';
 export * from './types/group';
 export * from './types/book';
+export * from './types/donation';
 export * from './schemas/auth';

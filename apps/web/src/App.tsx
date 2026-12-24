@@ -28,6 +28,10 @@ import { BooksPage } from './pages/BooksPage';
 import { BookDetailPage } from './pages/BookDetailPage';
 import { SellBookPage } from './pages/SellBookPage';
 import { MyBooksPage } from './pages/MyBooksPage';
+import { CampaignsPage } from './pages/CampaignsPage';
+import { CampaignDetailPage } from './pages/CampaignDetailPage';
+import { CreateCampaignPage } from './pages/CreateCampaignPage';
+import { MyCampaignsPage } from './pages/MyCampaignsPage';
 
 export default function App() {
   return (
@@ -60,6 +64,10 @@ export default function App() {
         <Route path="/books/sell" element={<ProtectedRoute><SellBookPage /></ProtectedRoute>} />
         <Route path="/books/mine" element={<ProtectedRoute><MyBooksPage /></ProtectedRoute>} />
         <Route path="/books/:id" element={<BookDetailPage />} />
+        <Route path="/campaigns" element={<CampaignsPage />} />
+        <Route path="/campaigns/create" element={<ProtectedRoute><CreateCampaignPage /></ProtectedRoute>} />
+        <Route path="/campaigns/mine" element={<ProtectedRoute><MyCampaignsPage /></ProtectedRoute>} />
+        <Route path="/campaigns/:id" element={<CampaignDetailPage />} />
         <Route path="/" element={<Navigate to="/feed" replace />} />
       </Routes>
     </AuthProvider>
