@@ -9,4 +9,5 @@ export * from './types/notification';
 export * from './types/verification';
 export * from './types/achievement';
 export * from './types/village';
+export * from './types/institution';
 export * from './schemas/auth';

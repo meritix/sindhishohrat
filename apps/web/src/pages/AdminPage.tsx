@@ -3,10 +3,11 @@ import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { verificationApi } from '../lib/verificationApi';
 import { achievementsApi } from '../lib/achievementsApi';
+import { institutionsApi } from '../lib/institutionsApi';
 import { Avatar } from '../components/Avatar';
 import { CheckIcon, XIcon } from '../components/Icons';
-import type { AdminVerificationItem, AchievementItem } from '@ss/shared';
-import { EXAM_LABELS, EXAM_EMOJI } from '@ss/shared';
+import type { AdminVerificationItem, AchievementItem, InstitutionItem } from '@ss/shared';
+import { EXAM_LABELS, EXAM_EMOJI, INSTITUTION_LABELS, INSTITUTION_EMOJI } from '@ss/shared';
 
 function timeAgo(iso: string) {
   const diff = Date.now() - new Date(iso).getTime();
@@ -17,7 +18,7 @@ function timeAgo(iso: string) {
 }
 
 export function AdminPage() {
-  const [section, setSection] = useState<'verification' | 'achievements'>('verification');
+  const [section, setSection] = useState<'verification' | 'achievements' | 'institutions'>('verification');
   const [tab, setTab] = useState<'queue' | 'all'>('queue');
   const [rejectId, setRejectId] = useState<string | null>(null);
   const [rejectNote, setRejectNote] = useState('');
@@ -42,6 +43,15 @@ export function AdminPage() {
   const achRejectMut = useMutation({
     mutationFn: ({ id, note }: { id: string; note: string }) => achievementsApi.adminReject(id, note),
     onSuccess: () => { setAchRejectId(null); setAchRejectNote(''); qc.invalidateQueries({ queryKey: ['admin-ach-queue'] }); },
+  });
+
+  const { data: instQueue = [], isLoading: instLoading } = useQuery({
+    queryKey: ['admin-inst-queue'],
+    queryFn: institutionsApi.adminPending,
+  });
+  const instVerifyMut = useMutation({
+    mutationFn: ({ id, v }: { id: string; v: boolean }) => institutionsApi.adminVerify(id, v),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-inst-queue'] }),
   });
 
   const approveMut = useMutation({
@@ -84,10 +94,14 @@ export function AdminPage() {
         </div>
 
         {/* Section tabs */}
-        <div className="flex gap-2">
-          {(['verification', 'achievements'] as const).map(s => (
-            <button key={s} onClick={() => setSection(s)} className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${section === s ? 'gradient-brand text-white shadow-lg shadow-blue-200' : 'card text-slate-600 hover:text-slate-900'}`}>
-              {s === 'verification' ? '🏘️ Village Verification' : '🏆 Achievement Queue'}{s === 'achievements' && achQueue.length > 0 ? ` (${achQueue.length})` : ''}
+        <div className="flex gap-2 flex-wrap">
+          {([
+            { key: 'verification', label: '🏘️ Village Verification', count: stats?.pendingVerification },
+            { key: 'achievements', label: '🏆 Achievements', count: achQueue.length },
+            { key: 'institutions', label: '🏛️ Institutions', count: instQueue.length },
+          ] as const).map(s => (
+            <button key={s.key} onClick={() => setSection(s.key)} className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${section === s.key ? 'gradient-brand text-white shadow-lg shadow-blue-200' : 'card text-slate-600 hover:text-slate-900'}`}>
+              {s.label}{s.count ? ` (${s.count})` : ''}
             </button>
           ))}
         </div>
@@ -134,6 +148,42 @@ export function AdminPage() {
                       </div>
                     </div>
                   )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Institutions Queue */}
+        {section === 'institutions' && (
+          <div className="card overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-100">
+              <h2 className="font-bold text-slate-900">Institution Review Queue</h2>
+            </div>
+            {instLoading && <div className="p-8 text-center text-slate-400">Loading…</div>}
+            {!instLoading && instQueue.length === 0 && (
+              <div className="p-12 text-center"><div className="text-4xl mb-3">🎉</div><p className="font-bold text-slate-900">Queue is clear!</p></div>
+            )}
+            <div className="divide-y divide-slate-100">
+              {instQueue.map((item: InstitutionItem) => (
+                <div key={item.id} className="px-5 py-4 flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-2xl gradient-brand flex items-center justify-center text-2xl shrink-0 overflow-hidden">
+                    {item.logoUrl ? <img src={item.logoUrl} className="w-full h-full object-cover" alt="" /> : INSTITUTION_EMOJI[item.type]}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-bold text-slate-900">{item.name}</div>
+                    <div className="text-sm text-blue-700">{INSTITUTION_EMOJI[item.type]} {INSTITUTION_LABELS[item.type]} · {item.city}, {item.state}</div>
+                    {item.description && <p className="text-sm text-slate-600 mt-1 line-clamp-2">{item.description}</p>}
+                    <div className="text-xs text-slate-400 mt-1">Added by {item.createdBy.firstName} {item.createdBy.lastName}</div>
+                  </div>
+                  <div className="flex gap-2 shrink-0">
+                    <button onClick={() => instVerifyMut.mutate({ id: item.id, v: true })} disabled={instVerifyMut.isPending} className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl disabled:opacity-50">
+                      <CheckIcon className="w-3.5 h-3.5" /> Approve
+                    </button>
+                    <button onClick={() => instVerifyMut.mutate({ id: item.id, v: false })} disabled={instVerifyMut.isPending} className="flex items-center gap-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-2 rounded-xl disabled:opacity-50">
+                      <XIcon className="w-3.5 h-3.5" /> Reject
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>

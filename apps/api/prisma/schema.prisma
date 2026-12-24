@@ -38,6 +38,7 @@ model User {
   updatedAt    DateTime @updatedAt
 
   village             Village?     @relation("village_residents", fields: [villageId], references: [id])
+  createdInstitutions Institution[] @relation("institution_creator")
   refreshTokens       RefreshToken[]
   achievements        Achievement[]
   experiences         Experience[]
@@ -93,6 +94,39 @@ model Achievement {
   updatedAt        DateTime          @updatedAt
 
   @@map("achievements")
+}
+
+enum InstitutionType {
+  HOSTEL
+  SCHOOL
+  COLLEGE
+  COACHING
+  NGO
+  TEMPLE
+  BUSINESS
+  OTHER
+}
+
+model Institution {
+  id          String          @id @default(cuid())
+  name        String
+  type        InstitutionType
+  description String?
+  address     String?
+  city        String
+  state       String
+  phone       String?
+  email       String?
+  website     String?
+  logoUrl     String?
+  foundedYear Int?
+  isVerified  Boolean         @default(false)
+  createdById String
+  createdBy   User            @relation("institution_creator", fields: [createdById], references: [id])
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@map("institutions")
 }
 
 model Village {

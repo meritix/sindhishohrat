@@ -15,6 +15,9 @@ import { WallOfFamePage } from './pages/WallOfFamePage';
 import { SubmitAchievementPage } from './pages/SubmitAchievementPage';
 import { VillageLeaderboardPage } from './pages/VillageLeaderboardPage';
 import { VillageProfilePage } from './pages/VillageProfilePage';
+import { InstitutionsPage } from './pages/InstitutionsPage';
+import { InstitutionProfilePage } from './pages/InstitutionProfilePage';
+import { AddInstitutionPage } from './pages/AddInstitutionPage';
 
 export default function App() {
   return (
@@ -34,6 +37,9 @@ export default function App() {
         <Route path="/achievements/submit" element={<ProtectedRoute><SubmitAchievementPage /></ProtectedRoute>} />
         <Route path="/villages" element={<VillageLeaderboardPage />} />
         <Route path="/villages/:id" element={<VillageProfilePage />} />
+        <Route path="/institutions" element={<InstitutionsPage />} />
+        <Route path="/institutions/add" element={<ProtectedRoute><AddInstitutionPage /></ProtectedRoute>} />
+        <Route path="/institutions/:id" element={<InstitutionProfilePage />} />
         <Route path="/" element={<Navigate to="/feed" replace />} />
       </Routes>
     </AuthProvider>
