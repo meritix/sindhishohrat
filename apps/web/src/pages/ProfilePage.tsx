@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link, useNavigate, Navigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { profileApi } from '../lib/profileApi';
 import { connectionsApi } from '../lib/connectionsApi';
@@ -35,6 +35,12 @@ export function ProfilePage() {
   const { user: me } = useAuth();
   const qc = useQueryClient();
   const navigate = useNavigate();
+
+  // /profile/me → redirect to actual user's profile
+  if (id === 'me') {
+    if (me) return <Navigate to={`/profile/${me.id}`} replace />;
+    return <Navigate to="/login" replace />;
+  }
 
   const { data: profile, isLoading, isError } = useQuery({
     queryKey: ['profile', id],
@@ -138,58 +144,76 @@ export function ProfilePage() {
         </div>
 
         {/* Experience */}
-        {profile.experiences.length > 0 && (
+        {(profile.experiences.length > 0 || isOwn) && (
           <SectionCard title="Experience">
-            <ul className="space-y-5">
-              {profile.experiences.map((e) => (
-                <li key={e.id} className="flex gap-4">
-                  <div className="w-10 h-10 rounded-xl gradient-brand flex items-center justify-center text-white text-xs font-black shrink-0">
-                    <BriefcaseIcon className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <p className="font-bold text-slate-900 text-sm">{e.title}</p>
-                    <p className="text-sm text-slate-600">{e.company}{e.location ? ` · ${e.location}` : ''}</p>
-                    <p className="text-xs text-slate-400 mt-0.5">{formatExpDates(e)}</p>
-                    {e.description && <p className="mt-1.5 text-xs text-slate-500 whitespace-pre-line leading-relaxed">{e.description}</p>}
-                  </div>
-                </li>
-              ))}
-            </ul>
+            {profile.experiences.length === 0 ? (
+              <Link to="/profile/edit" className="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 font-medium">
+                <span className="text-lg">+</span> Add experience
+              </Link>
+            ) : (
+              <ul className="space-y-5">
+                {profile.experiences.map((e) => (
+                  <li key={e.id} className="flex gap-4">
+                    <div className="w-10 h-10 rounded-xl gradient-brand flex items-center justify-center text-white text-xs font-black shrink-0">
+                      <BriefcaseIcon className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="font-bold text-slate-900 text-sm">{e.title}</p>
+                      <p className="text-sm text-slate-600">{e.company}{e.location ? ` · ${e.location}` : ''}</p>
+                      <p className="text-xs text-slate-400 mt-0.5">{formatExpDates(e)}</p>
+                      {e.description && <p className="mt-1.5 text-xs text-slate-500 whitespace-pre-line leading-relaxed">{e.description}</p>}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </SectionCard>
         )}
 
         {/* Education */}
-        {profile.educations.length > 0 && (
+        {(profile.educations.length > 0 || isOwn) && (
           <SectionCard title="Education">
-            <ul className="space-y-5">
-              {profile.educations.map((e) => (
-                <li key={e.id} className="flex gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-violet-100 flex items-center justify-center text-violet-700 text-xs font-black shrink-0">
-                    {e.school.slice(0, 2).toUpperCase()}
-                  </div>
-                  <div>
-                    <p className="font-bold text-slate-900 text-sm">{e.school}</p>
-                    {(e.degree || e.field) && (
-                      <p className="text-sm text-slate-600">{[e.degree, e.field].filter(Boolean).join(', ')}</p>
-                    )}
-                    <p className="text-xs text-slate-400 mt-0.5">{formatEduYears(e)}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            {profile.educations.length === 0 ? (
+              <Link to="/profile/edit" className="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 font-medium">
+                <span className="text-lg">+</span> Add education
+              </Link>
+            ) : (
+              <ul className="space-y-5">
+                {profile.educations.map((e) => (
+                  <li key={e.id} className="flex gap-4">
+                    <div className="w-10 h-10 rounded-xl bg-violet-100 flex items-center justify-center text-violet-700 text-xs font-black shrink-0">
+                      {e.school.slice(0, 2).toUpperCase()}
+                    </div>
+                    <div>
+                      <p className="font-bold text-slate-900 text-sm">{e.school}</p>
+                      {(e.degree || e.field) && (
+                        <p className="text-sm text-slate-600">{[e.degree, e.field].filter(Boolean).join(', ')}</p>
+                      )}
+                      <p className="text-xs text-slate-400 mt-0.5">{formatEduYears(e)}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </SectionCard>
         )}
 
         {/* Skills */}
-        {profile.skills.length > 0 && (
+        {(profile.skills.length > 0 || isOwn) && (
           <SectionCard title="Skills">
-            <div className="flex flex-wrap gap-2">
-              {profile.skills.map((s) => (
-                <span key={s.id} className="bg-gradient-to-r from-blue-50 to-violet-50 text-blue-700 border border-blue-100 text-xs font-semibold px-3.5 py-1.5 rounded-full">
-                  {s.name}
-                </span>
-              ))}
-            </div>
+            {profile.skills.length === 0 ? (
+              <Link to="/profile/edit" className="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 font-medium">
+                <span className="text-lg">+</span> Add skills
+              </Link>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {profile.skills.map((s) => (
+                  <span key={s.id} className="bg-gradient-to-r from-blue-50 to-violet-50 text-blue-700 border border-blue-100 text-xs font-semibold px-3.5 py-1.5 rounded-full">
+                    {s.name}
+                  </span>
+                ))}
+              </div>
+            )}
           </SectionCard>
         )}
       </div>

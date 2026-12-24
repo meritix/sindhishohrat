@@ -11,24 +11,39 @@ import type { VillageItem } from '@ss/shared';
 import type { CampaignItem, EventItem, BookItem } from '@ss/shared';
 
 /* ─── Types ─── */
-interface NavItem { label: string; href: string }
+interface NavItem { label: string; href: string; icon: string; desc: string }
+interface NavGroup { label: string; items: NavItem[] }
 
 /* ─── Constants ─── */
-const NAV: NavItem[] = [
-  { label: 'Wall of Fame', href: '/wall-of-fame' },
-  { label: 'Villages', href: '/villages' },
-  { label: 'Institutions', href: '/institutions' },
-  { label: 'Mentors', href: '/mentors' },
-  { label: 'Groups', href: '/groups' },
-  { label: 'Events', href: '/events' },
-  { label: 'Jobs', href: '/jobs' },
-  { label: 'Messages', href: '/messages' },
-  { label: 'News', href: '/news' },
-  { label: 'Polls', href: '/polls' },
-  { label: 'Directory', href: '/directory' },
-  { label: 'Marketplace', href: '/marketplace' },
-  { label: 'Books', href: '/books' },
-  { label: 'Donations', href: '/campaigns' },
+const NAV_GROUPS: NavGroup[] = [
+  {
+    label: 'Education',
+    items: [
+      { label: 'Wall of Fame', href: '/wall-of-fame', icon: '🏆', desc: 'Top Sindhi exam achievers' },
+      { label: 'Village Rankings', href: '/villages', icon: '🏘️', desc: 'Talent mapped by village' },
+      { label: 'Institutions', href: '/institutions', icon: '🏛️', desc: 'Schools, colleges & hostels' },
+      { label: 'Find a Mentor', href: '/mentors', icon: '🎓', desc: 'Exam prep & career guidance' },
+    ],
+  },
+  {
+    label: 'Community',
+    items: [
+      { label: 'Groups', href: '/groups', icon: '👥', desc: 'Village & interest groups' },
+      { label: 'Events', href: '/events', icon: '📅', desc: 'Meetups & webinars' },
+      { label: 'News', href: '/news', icon: '📢', desc: 'Community announcements' },
+      { label: 'Polls', href: '/polls', icon: '🗳️', desc: 'Community decisions' },
+      { label: 'Jobs Board', href: '/jobs', icon: '💼', desc: 'Hire & get hired' },
+    ],
+  },
+  {
+    label: 'Services',
+    items: [
+      { label: 'Yellow Pages', href: '/directory', icon: '🗂️', desc: 'Doctors, lawyers, shops' },
+      { label: 'Marketplace', href: '/marketplace', icon: '🛒', desc: 'Buy, sell, exchange' },
+      { label: 'Books', href: '/books', icon: '📚', desc: 'Second-hand book exchange' },
+      { label: 'Donations', href: '/campaigns', icon: '🤲', desc: 'Community fundraising' },
+    ],
+  },
 ];
 
 const HERO_SLIDES = [
@@ -129,9 +144,49 @@ function TopBar() {
   );
 }
 
+function NavDropdown({ group, scrolled }: { group: NavGroup; scrolled: boolean }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const handler = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+  return (
+    <div ref={ref} className="relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button
+        className={`text-sm font-semibold px-4 py-2 rounded-xl flex items-center gap-1 transition-colors ${scrolled ? 'text-slate-700 hover:text-blue-700 hover:bg-blue-50' : 'text-white/90 hover:text-white hover:bg-white/10'}`}
+        onClick={() => setOpen(o => !o)}
+      >
+        {group.label}
+        <svg className={`w-3.5 h-3.5 transition-transform ${open ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" /></svg>
+      </button>
+      {open && (
+        <div className="absolute top-full left-0 mt-1 w-56 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-50">
+          {group.items.map(item => (
+            <Link
+              key={item.href}
+              to={item.href}
+              onClick={() => setOpen(false)}
+              className="flex items-start gap-3 px-4 py-2.5 hover:bg-blue-50 transition-colors group"
+            >
+              <span className="text-lg leading-none mt-0.5">{item.icon}</span>
+              <div>
+                <div className="text-sm font-semibold text-slate-800 group-hover:text-blue-700">{item.label}</div>
+                <div className="text-xs text-slate-400 mt-0.5">{item.desc}</div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 20);
     window.addEventListener('scroll', fn);
@@ -148,9 +203,7 @@ function Navbar() {
           </div>
         </Link>
         <div className="hidden lg:flex items-center gap-1">
-          {NAV.map(n => (
-            <Link key={n.href} to={n.href} className={`text-sm font-medium px-3 py-1.5 rounded-lg transition-colors ${scrolled ? 'text-slate-600 hover:text-blue-700 hover:bg-blue-50' : 'text-blue-100 hover:text-white hover:bg-white/10'}`}>{n.label}</Link>
-          ))}
+          {NAV_GROUPS.map(g => <NavDropdown key={g.label} group={g} scrolled={scrolled} />)}
         </div>
         <div className="flex items-center gap-2">
           <Link to="/login" className={`hidden sm:block text-sm font-semibold px-4 py-2 rounded-xl border transition-colors ${scrolled ? 'border-slate-300 text-slate-700 hover:border-blue-400 hover:text-blue-700' : 'border-white/30 text-white hover:border-white'}`}>Login</Link>
@@ -159,9 +212,28 @@ function Navbar() {
         </div>
       </div>
       {menuOpen && (
-        <div className="lg:hidden bg-white border-t border-slate-100 px-4 py-3 space-y-1 shadow-lg">
-          {NAV.map(n => <Link key={n.href} to={n.href} className="block text-sm font-medium text-slate-700 py-2 hover:text-blue-700" onClick={() => setMenuOpen(false)}>{n.label}</Link>)}
-          <div className="pt-2 flex gap-2">
+        <div className="lg:hidden bg-white border-t border-slate-100 px-4 py-3 shadow-lg max-h-[80vh] overflow-y-auto">
+          {NAV_GROUPS.map(g => (
+            <div key={g.label}>
+              <button
+                onClick={() => setOpenGroup(openGroup === g.label ? null : g.label)}
+                className="w-full flex items-center justify-between text-sm font-semibold text-slate-800 py-2.5 border-b border-slate-100"
+              >
+                {g.label}
+                <svg className={`w-4 h-4 transition-transform ${openGroup === g.label ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+              </button>
+              {openGroup === g.label && (
+                <div className="pl-3 py-1 space-y-0.5">
+                  {g.items.map(item => (
+                    <Link key={item.href} to={item.href} className="flex items-center gap-2 text-sm text-slate-600 py-2 hover:text-blue-700" onClick={() => setMenuOpen(false)}>
+                      <span>{item.icon}</span> {item.label}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+          <div className="pt-3 flex gap-2">
             <Link to="/login" className="flex-1 text-center btn-secondary text-sm py-2">Login</Link>
             <Link to="/signup" className="flex-1 text-center btn-primary text-sm py-2">Join Free</Link>
           </div>
