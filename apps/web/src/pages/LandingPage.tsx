@@ -22,6 +22,7 @@ const NAV: NavItem[] = [
   { label: 'Groups', href: '/groups' },
   { label: 'Events', href: '/events' },
   { label: 'Jobs', href: '/jobs' },
+  { label: 'Messages', href: '/messages' },
   { label: 'News', href: '/news' },
   { label: 'Polls', href: '/polls' },
   { label: 'Directory', href: '/directory' },

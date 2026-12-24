@@ -56,6 +56,7 @@ export function LeftSidebar() {
         <SideLink icon={<span>🤲</span>} label="Donations" to="/campaigns" />
         <SideLink icon={<span>💼</span>} label="Jobs Board" to="/jobs" />
         <SideLink icon={<span>📅</span>} label="Events" to="/events" />
+        <SideLink icon={<span>💬</span>} label="Messages" to="/messages" />
         <SideLink icon={<span>📢</span>} label="News & Updates" to="/news" />
         <SideLink icon={<span>🗳️</span>} label="Community Polls" to="/polls" />
         <SideLink icon={<span>🗂️</span>} label="Sindhi Yellow Pages" to="/directory" />
