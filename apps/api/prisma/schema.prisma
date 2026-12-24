@@ -46,6 +46,8 @@ model User {
   campaigns           Campaign[]      @relation("campaign_creator")
   donations           Donation[]      @relation("donations_made")
   jobListings         Job[]           @relation("job_poster")
+  organizedEvents     Event[]         @relation("event_organizer")
+  eventAttendances    EventAttendee[]
   createdGroups       Group[]         @relation("group_creator")
   groupMemberships    GroupMember[]
   groupPosts          GroupPost[]     @relation("group_posts")
@@ -523,4 +525,40 @@ model Job {
   postedById String
 
   @@map("jobs")
+}
+
+model Event {
+  id            String    @id @default(cuid())
+  title         String
+  description   String
+  date          DateTime
+  endDate       DateTime?
+  location      String
+  isOnline      Boolean   @default(false)
+  eventUrl      String?
+  coverImageUrl String?
+  category      String?
+  maxAttendees  Int?
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  organizer   User            @relation("event_organizer", fields: [organizerId], references: [id], onDelete: Cascade)
+  organizerId String
+  attendees   EventAttendee[]
+
+  @@map("events")
+}
+
+model EventAttendee {
+  id        String   @id @default(cuid())
+  eventId   String
+  userId    String
+  createdAt DateTime @default(now())
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+  @@map("event_attendees")
 }

@@ -5,10 +5,10 @@ import { achievementsApi } from '../lib/achievementsApi';
 import { villagesApi } from '../lib/villagesApi';
 import { donationsApi } from '../lib/donationsApi';
 import { booksApi } from '../lib/booksApi';
+import { eventsApi } from '../lib/eventsApi';
 import type { AchievementItem } from '@ss/shared';
 import type { VillageItem } from '@ss/shared';
-import type { CampaignItem } from '@ss/shared';
-import type { BookItem } from '@ss/shared';
+import type { CampaignItem, EventItem, BookItem } from '@ss/shared';
 
 /* ─── Types ─── */
 interface NavItem { label: string; href: string }
@@ -20,6 +20,7 @@ const NAV: NavItem[] = [
   { label: 'Institutions', href: '/institutions' },
   { label: 'Mentors', href: '/mentors' },
   { label: 'Groups', href: '/groups' },
+  { label: 'Events', href: '/events' },
   { label: 'Jobs', href: '/jobs' },
   { label: 'Books', href: '/books' },
   { label: 'Donations', href: '/campaigns' },
@@ -67,6 +68,7 @@ const FEATURES = [
   { icon: '🏛️', title: 'Institution Directory', desc: 'Sindhi-run schools, hostels, coaching centres and colleges — all in one trusted directory.', href: '/institutions', color: 'from-blue-500 to-indigo-600' },
   { icon: '🎓', title: 'Mentor-Mentee', desc: 'Qualified Sindhis guide aspiring students. Exam prep, career advice, subject mentorship.', href: '/mentors', color: 'from-purple-500 to-violet-600' },
   { icon: '👥', title: 'Community Groups', desc: 'Join village groups, exam prep circles, city meets and profession clusters. Find your tribe.', href: '/groups', color: 'from-pink-500 to-rose-600' },
+  { icon: '📅', title: 'Events', desc: 'Meetups, webinars, workshops and community gatherings. RSVP and connect with Sindhis near you.', href: '/events', color: 'from-violet-500 to-purple-600' },
   { icon: '💼', title: 'Jobs Board', desc: 'Community-driven job listings. Post openings, find opportunities, and hire within the Sindhi network.', href: '/jobs', color: 'from-indigo-500 to-blue-600' },
   { icon: '📚', title: 'Books Marketplace', desc: 'Buy and sell second-hand books within the community. Help a student, save money.', href: '/books', color: 'from-cyan-500 to-blue-600' },
   { icon: '🤲', title: 'Campaigns & Donations', desc: 'Support community members in need. Transparent pledge-based fundraising with donor tracking.', href: '/campaigns', color: 'from-red-500 to-rose-600' },
@@ -351,8 +353,12 @@ function VillageSection() {
 
 function EventsAndCampaigns() {
   const { data: campData } = useQuery({ queryKey: ['landing-campaigns'], queryFn: () => donationsApi.list() });
-  const realCampaigns: CampaignItem[] = campData?.campaigns?.slice(0, 2) ?? [];
+  const { data: evData } = useQuery({ queryKey: ['landing-events'], queryFn: () => eventsApi.list() });
+  const realCampaigns: CampaignItem[] = campData?.campaigns?.slice(0, 3) ?? [];
+  const realEvents: EventItem[] = evData?.events?.slice(0, 4) ?? [];
   const useDummyCamps = realCampaigns.length === 0;
+  const useDummyEvents = realEvents.length === 0;
+
   return (
     <section className="py-20 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-8">
@@ -363,22 +369,39 @@ function EventsAndCampaigns() {
             <h2 className="text-3xl font-black text-white mt-1">Upcoming Events</h2>
             <div className="w-10 h-1 bg-amber-400 rounded-full mt-3" />
           </div>
-          <div className="space-y-4">
-            {EVENTS.map((e, i) => (
-              <div key={i} className="flex gap-4 pb-4 border-b border-white/10 last:border-0 last:pb-0">
-                <div className="text-center bg-white/10 rounded-xl px-3 py-2 shrink-0 min-w-14">
-                  <div className="text-2xl font-black text-white leading-none">{e.date}</div>
-                  <div className="text-xs text-slate-400 mt-0.5">{e.month.split(' ')[0]}</div>
+          <div className="space-y-3">
+            {useDummyEvents ? EVENTS.map((e, i) => (
+              <div key={i} className="flex gap-4 pb-3 border-b border-white/10 last:border-0 last:pb-0">
+                <div className="flex flex-col items-center justify-center bg-white/10 rounded-xl px-3 py-2 shrink-0 min-w-[52px]">
+                  <span className="text-xl font-black text-white leading-none">{e.date}</span>
+                  <span className="text-xs text-slate-400 mt-0.5">{e.month.split(' ')[0]}</span>
                 </div>
                 <div>
                   <span className="text-xs font-bold text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded-full">{e.type}</span>
-                  <div className="font-bold text-white mt-1 leading-tight">{e.title}</div>
+                  <div className="font-bold text-white mt-1 text-sm leading-snug">{e.title}</div>
                   <div className="text-xs text-slate-400 mt-0.5">📍 {e.location}</div>
                 </div>
               </div>
-            ))}
+            )) : realEvents.map((e) => {
+              const d = new Date(e.date);
+              const day = d.getDate();
+              const mon = d.toLocaleString('en-IN', { month: 'short' }).toUpperCase();
+              return (
+                <Link key={e.id} to={`/events/${e.id}`} className="flex gap-4 pb-3 border-b border-white/10 last:border-0 last:pb-0 group">
+                  <div className="flex flex-col items-center justify-center bg-white/10 rounded-xl px-3 py-2 shrink-0 min-w-[52px]">
+                    <span className="text-xl font-black text-white leading-none">{day}</span>
+                    <span className="text-xs text-slate-400 mt-0.5">{mon}</span>
+                  </div>
+                  <div>
+                    {e.category && <span className="text-xs font-bold text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded-full">{e.category}</span>}
+                    <div className="font-bold text-white mt-1 text-sm leading-snug group-hover:text-amber-300 transition-colors line-clamp-1">{e.title}</div>
+                    <div className="text-xs text-slate-400 mt-0.5">📍 {e.location} · {e.attendeeCount} going</div>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
-          <Link to="/groups" className="mt-6 block text-center border border-white/20 text-white text-sm font-bold py-2.5 rounded-xl hover:bg-white/10 transition-colors">View All Events →</Link>
+          <Link to="/events" className="mt-6 block text-center border border-white/20 text-white text-sm font-bold py-2.5 rounded-xl hover:bg-white/10 transition-colors">View All Events →</Link>
         </div>
 
         {/* Campaigns */}
@@ -394,14 +417,14 @@ function EventsAndCampaigns() {
                 const pct = c.goalAmount > 0 ? Math.min(100, Math.round((c.raisedAmount / c.goalAmount) * 100)) : null;
                 return (
                   <Link key={c.id} to={`/campaigns/${c.id}`} className="block bg-white/10 backdrop-blur rounded-2xl p-4 hover:bg-white/20 transition-colors">
-                    <div className="font-bold text-white mb-1">{c.title}</div>
-                    <div className="text-xs text-blue-200 mb-2">{c.description.slice(0, 80)}...</div>
+                    <div className="font-bold text-white mb-1 text-sm">{c.title}</div>
+                    <div className="text-xs text-blue-200 mb-2">{c.description.slice(0, 80)}…</div>
                     <div className="flex items-center gap-2 text-xs text-blue-200">
                       <span>₹{c.raisedAmount.toLocaleString()} raised</span>
                       <span>·</span>
                       <span>{c.donorCount} donors</span>
                     </div>
-                    {pct !== null && <div className="mt-2 h-1.5 bg-white/20 rounded-full"><div className="h-full bg-white rounded-full" style={{ width: `${pct}%` }} /></div>}
+                    {pct !== null && <div className="mt-2 h-1.5 bg-white/20 rounded-full"><div className="h-full bg-white rounded-full transition-all" style={{ width: `${pct}%` }} /></div>}
                   </Link>
                 );
               })}
@@ -410,7 +433,7 @@ function EventsAndCampaigns() {
             <div className="space-y-4">
               {DUMMY_CAMPAIGNS.map((c, i) => (
                 <div key={i} className="bg-white/10 rounded-2xl p-4">
-                  <div className="font-bold text-white mb-1">{c.title}</div>
+                  <div className="font-bold text-white mb-1 text-sm">{c.title}</div>
                   <div className="text-xs text-blue-200 mb-2">{c.desc}</div>
                   <div className="flex items-center gap-2 text-xs text-blue-200 mb-2">
                     <span>₹{c.raised} raised</span><span>·</span><span>{c.donors} donors</span>
