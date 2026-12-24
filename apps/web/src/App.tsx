@@ -21,6 +21,9 @@ import { AddInstitutionPage } from './pages/AddInstitutionPage';
 import { FindMentorPage } from './pages/FindMentorPage';
 import { BecomeMentorPage } from './pages/BecomeMentorPage';
 import { MyMentorshipsPage } from './pages/MyMentorshipsPage';
+import { GroupsPage } from './pages/GroupsPage';
+import { GroupPage } from './pages/GroupPage';
+import { CreateGroupPage } from './pages/CreateGroupPage';
 
 export default function App() {
   return (
@@ -46,6 +49,9 @@ export default function App() {
         <Route path="/mentors" element={<FindMentorPage />} />
         <Route path="/mentors/become" element={<ProtectedRoute><BecomeMentorPage /></ProtectedRoute>} />
         <Route path="/mentors/my" element={<ProtectedRoute><MyMentorshipsPage /></ProtectedRoute>} />
+        <Route path="/groups" element={<GroupsPage />} />
+        <Route path="/groups/create" element={<ProtectedRoute><CreateGroupPage /></ProtectedRoute>} />
+        <Route path="/groups/:id" element={<GroupPage />} />
         <Route path="/" element={<Navigate to="/feed" replace />} />
       </Routes>
     </AuthProvider>

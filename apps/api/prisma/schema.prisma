@@ -42,6 +42,9 @@ model User {
   mentorProfile       MentorProfile?
   sentMentorRequests  MentorRequest[] @relation("menteeships")
   receivedMentorRequests MentorRequest[] @relation("mentoring")
+  createdGroups       Group[]         @relation("group_creator")
+  groupMemberships    GroupMember[]
+  groupPosts          GroupPost[]     @relation("group_posts")
   refreshTokens       RefreshToken[]
   achievements        Achievement[]
   experiences         Experience[]
@@ -97,6 +100,65 @@ model Achievement {
   updatedAt        DateTime          @updatedAt
 
   @@map("achievements")
+}
+
+enum GroupType {
+  VILLAGE
+  EXAM
+  CITY
+  PROFESSION
+  GENERAL
+}
+
+enum GroupMemberRole {
+  ADMIN
+  MEMBER
+}
+
+model Group {
+  id          String    @id @default(cuid())
+  name        String
+  description String?
+  type        GroupType @default(GENERAL)
+  coverUrl    String?
+  isPrivate   Boolean   @default(false)
+  createdById String
+  createdBy   User      @relation("group_creator", fields: [createdById], references: [id])
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  members GroupMember[]
+  posts   GroupPost[]
+
+  @@map("groups")
+}
+
+model GroupMember {
+  id       String          @id @default(cuid())
+  groupId  String
+  userId   String
+  role     GroupMemberRole @default(MEMBER)
+  joinedAt DateTime        @default(now())
+
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, userId])
+  @@map("group_members")
+}
+
+model GroupPost {
+  id        String   @id @default(cuid())
+  groupId   String
+  authorId  String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  group  Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  author User  @relation("group_posts", fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@map("group_posts")
 }
 
 enum MentorRequestStatus {

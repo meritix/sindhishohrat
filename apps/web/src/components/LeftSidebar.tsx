@@ -51,6 +51,7 @@ export function LeftSidebar() {
         <SideLink icon={<span>🏆</span>} label="Wall of Fame" to="/wall-of-fame" />
         <SideLink icon={<span>🏘️</span>} label="Village Rankings" to="/villages" />
         <SideLink icon={<span>🏛️</span>} label="Institutions" to="/institutions" />
+        <SideLink icon={<span>👥</span>} label="Groups" to="/groups" />
         <SideLink icon={<span>🎓</span>} label="Find Mentor" to="/mentors" />
         <SideLink icon={<span>🤝</span>} label="My Mentorships" to="/mentors/my" />
         <SideLink icon={<StarIcon className="w-4 h-4" />} label="People you may know" to="/connections?tab=suggestions" />
