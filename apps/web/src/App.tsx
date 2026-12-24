@@ -6,7 +6,7 @@ import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { SignupPage } from './pages/SignupPage';
 import { FeedPage } from './pages/FeedPage';
-import { ProfilePage } from './pages/ProfilePage';
+import { ProfilePage, ProfileMeRedirect } from './pages/ProfilePage';
 import { EditProfilePage } from './pages/EditProfilePage';
 import { ConnectionsPage } from './pages/ConnectionsPage';
 import { MessagesPage } from './pages/MessagesPage';
@@ -80,6 +80,7 @@ function AppRoutes() {
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/feed" element={<ProtectedRoute><FeedPage /></ProtectedRoute>} />
         <Route path="/profile/edit" element={<ProtectedRoute><EditProfilePage /></ProtectedRoute>} />
+        <Route path="/profile/me" element={<ProfileMeRedirect />} />
         <Route path="/profile/:id" element={<ProfilePage />} />
         <Route path="/connections" element={<ProtectedRoute><ConnectionsPage /></ProtectedRoute>} />
         <Route path="/messages" element={<ProtectedRoute><MessagesPage /></ProtectedRoute>} />

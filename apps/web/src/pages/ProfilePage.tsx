@@ -30,17 +30,17 @@ function SectionCard({ title, children }: { title: string; children: React.React
   );
 }
 
+export function ProfileMeRedirect() {
+  const { user } = useAuth();
+  if (user) return <Navigate to={`/profile/${user.id}`} replace />;
+  return <Navigate to="/login" replace />;
+}
+
 export function ProfilePage() {
   const { id } = useParams<{ id: string }>();
   const { user: me } = useAuth();
   const qc = useQueryClient();
   const navigate = useNavigate();
-
-  // /profile/me → redirect to actual user's profile
-  if (id === 'me') {
-    if (me) return <Navigate to={`/profile/${me.id}`} replace />;
-    return <Navigate to="/login" replace />;
-  }
 
   const { data: profile, isLoading, isError } = useQuery({
     queryKey: ['profile', id],
