@@ -1,11 +1,13 @@
 import { useState, FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import type { AuthTokens } from '@ss/shared';
 
 export function SignupPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const returnTo = (location.state as { from?: string } | null)?.from ?? '/feed';
   const { login } = useAuth();
   const [form, setForm] = useState({ firstName: '', lastName: '', email: '', password: '' });
   const [error, setError] = useState('');
@@ -21,7 +23,7 @@ export function SignupPage() {
     try {
       const res = await api.post<{ data: AuthTokens }>('/auth/signup', form);
       login(res.data.data);
-      navigate('/feed');
+      navigate(returnTo, { replace: true });
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { error?: { message?: string } } } })
         ?.response?.data?.error?.message ?? 'Signup failed';

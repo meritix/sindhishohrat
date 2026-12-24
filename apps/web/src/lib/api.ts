@@ -28,9 +28,12 @@ api.interceptors.response.use(
         original.headers.Authorization = `Bearer ${newToken}`;
         return api(original);
       } catch {
+        const hadToken = !!sessionStorage.getItem('accessToken');
         sessionStorage.removeItem('accessToken');
         localStorage.removeItem('refreshToken');
-        window.location.href = '/login';
+        // Only hard-redirect when a session expired. Don't redirect
+        // logged-out users who hit a 401 on a public page.
+        if (hadToken) window.location.href = '/login';
       }
     }
     return Promise.reject(err);

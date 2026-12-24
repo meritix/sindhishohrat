@@ -35,6 +35,7 @@ export function NotificationsBell() {
     queryKey: ['notifications'],
     queryFn: () => notificationsApi.list(),
     refetchInterval: 60000,
+    enabled: !!accessToken,
   });
 
   const unread = notifications.filter((n) => !n.read).length;
