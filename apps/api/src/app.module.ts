@@ -14,10 +14,11 @@ import { AdminModule } from './admin/admin.module';
 import { AchievementsModule } from './achievements/achievements.module';
 import { VillagesModule } from './villages/villages.module';
 import { InstitutionsModule } from './institutions/institutions.module';
+import { MentorsModule } from './mentors/mentors.module';
 import { HealthController } from './health.controller';
 
 @Module({
-  imports: [PrismaModule, RedisModule, TerminusModule, AuthModule, UsersModule, ConnectionsModule, PostsModule, MessagesModule, NotificationsModule, SearchModule, VerificationModule, AdminModule, AchievementsModule, VillagesModule, InstitutionsModule],
+  imports: [PrismaModule, RedisModule, TerminusModule, AuthModule, UsersModule, ConnectionsModule, PostsModule, MessagesModule, NotificationsModule, SearchModule, VerificationModule, AdminModule, AchievementsModule, VillagesModule, InstitutionsModule, MentorsModule],
   controllers: [HealthController],
 })
 export class AppModule {}

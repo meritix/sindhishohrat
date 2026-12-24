@@ -18,6 +18,9 @@ import { VillageProfilePage } from './pages/VillageProfilePage';
 import { InstitutionsPage } from './pages/InstitutionsPage';
 import { InstitutionProfilePage } from './pages/InstitutionProfilePage';
 import { AddInstitutionPage } from './pages/AddInstitutionPage';
+import { FindMentorPage } from './pages/FindMentorPage';
+import { BecomeMentorPage } from './pages/BecomeMentorPage';
+import { MyMentorshipsPage } from './pages/MyMentorshipsPage';
 
 export default function App() {
   return (
@@ -40,6 +43,9 @@ export default function App() {
         <Route path="/institutions" element={<InstitutionsPage />} />
         <Route path="/institutions/add" element={<ProtectedRoute><AddInstitutionPage /></ProtectedRoute>} />
         <Route path="/institutions/:id" element={<InstitutionProfilePage />} />
+        <Route path="/mentors" element={<FindMentorPage />} />
+        <Route path="/mentors/become" element={<ProtectedRoute><BecomeMentorPage /></ProtectedRoute>} />
+        <Route path="/mentors/my" element={<ProtectedRoute><MyMentorshipsPage /></ProtectedRoute>} />
         <Route path="/" element={<Navigate to="/feed" replace />} />
       </Routes>
     </AuthProvider>

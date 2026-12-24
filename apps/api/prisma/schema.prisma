@@ -39,6 +39,9 @@ model User {
 
   village             Village?     @relation("village_residents", fields: [villageId], references: [id])
   createdInstitutions Institution[] @relation("institution_creator")
+  mentorProfile       MentorProfile?
+  sentMentorRequests  MentorRequest[] @relation("menteeships")
+  receivedMentorRequests MentorRequest[] @relation("mentoring")
   refreshTokens       RefreshToken[]
   achievements        Achievement[]
   experiences         Experience[]
@@ -94,6 +97,45 @@ model Achievement {
   updatedAt        DateTime          @updatedAt
 
   @@map("achievements")
+}
+
+enum MentorRequestStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  ENDED
+}
+
+model MentorProfile {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subjects     String[]
+  bio          String?
+  availability String?
+  maxMentees   Int      @default(5)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+
+  @@map("mentor_profiles")
+}
+
+model MentorRequest {
+  id        String              @id @default(cuid())
+  mentorId  String
+  menteeId  String
+  message   String
+  status    MentorRequestStatus @default(PENDING)
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+
+  mentor User @relation("mentoring",  fields: [mentorId], references: [id], onDelete: Cascade)
+  mentee User @relation("menteeships", fields: [menteeId], references: [id], onDelete: Cascade)
+
+  @@unique([mentorId, menteeId])
+  @@map("mentor_requests")
 }
 
 enum InstitutionType {
