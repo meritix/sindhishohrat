@@ -44,9 +44,22 @@ export class AdminService {
   async approveVerification(userId: string) {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new NotFoundException('User not found');
+
+    // Auto-link user to their village, creating it if needed
+    let villageId: string | undefined;
+    if (user.villageOrigin && user.districtOrigin && user.stateOrigin) {
+      const village = await this.prisma.village.upsert({
+        where: { name_district_state: { name: user.villageOrigin, district: user.districtOrigin, state: user.stateOrigin } },
+        create: { name: user.villageOrigin, district: user.districtOrigin, state: user.stateOrigin, panchayatRef: user.panchayatName },
+        update: {},
+        select: { id: true },
+      });
+      villageId = village.id;
+    }
+
     return this.prisma.user.update({
       where: { id: userId },
-      data: { verificationStatus: 'VERIFIED', verifiedAt: new Date(), verificationNote: null },
+      data: { verificationStatus: 'VERIFIED', verifiedAt: new Date(), verificationNote: null, ...(villageId ? { villageId } : {}) },
       select: ADMIN_SELECT,
     });
   }

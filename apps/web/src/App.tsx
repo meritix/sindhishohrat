@@ -13,6 +13,8 @@ import { VerificationPage } from './pages/VerificationPage';
 import { AdminPage } from './pages/AdminPage';
 import { WallOfFamePage } from './pages/WallOfFamePage';
 import { SubmitAchievementPage } from './pages/SubmitAchievementPage';
+import { VillageLeaderboardPage } from './pages/VillageLeaderboardPage';
+import { VillageProfilePage } from './pages/VillageProfilePage';
 
 export default function App() {
   return (
@@ -30,6 +32,8 @@ export default function App() {
         <Route path="/admin" element={<ProtectedRoute><AdminPage /></ProtectedRoute>} />
         <Route path="/wall-of-fame" element={<WallOfFamePage />} />
         <Route path="/achievements/submit" element={<ProtectedRoute><SubmitAchievementPage /></ProtectedRoute>} />
+        <Route path="/villages" element={<VillageLeaderboardPage />} />
+        <Route path="/villages/:id" element={<VillageProfilePage />} />
         <Route path="/" element={<Navigate to="/feed" replace />} />
       </Routes>
     </AuthProvider>

@@ -33,9 +33,11 @@ model User {
   verificationDocUrl String?
   verificationNote   String?
   verifiedAt         DateTime?
+  villageId          String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
+  village             Village?     @relation("village_residents", fields: [villageId], references: [id])
   refreshTokens       RefreshToken[]
   achievements        Achievement[]
   experiences         Experience[]
@@ -91,6 +93,23 @@ model Achievement {
   updatedAt        DateTime          @updatedAt
 
   @@map("achievements")
+}
+
+model Village {
+  id           String   @id @default(cuid())
+  name         String
+  district     String
+  state        String
+  panchayatRef String?
+  population   Int?
+  description  String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  residents    User[]   @relation("village_residents")
+
+  @@unique([name, district, state])
+  @@map("villages")
 }
 
 model RefreshToken {
