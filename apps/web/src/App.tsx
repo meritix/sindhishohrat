@@ -50,6 +50,10 @@ import CreatePollPage from './pages/CreatePollPage';
 import DirectoryPage from './pages/DirectoryPage';
 import DirectoryListingPage from './pages/DirectoryListingPage';
 import AddListingPage from './pages/AddListingPage';
+import MarketplacePage from './pages/MarketplacePage';
+import MarketListingPage from './pages/MarketListingPage';
+import PostAdPage from './pages/PostAdPage';
+import MyAdsPage from './pages/MyAdsPage';
 
 function RootRoute() {
   const { user, loading } = useAuth();
@@ -108,6 +112,10 @@ export default function App() {
         <Route path="/directory" element={<DirectoryPage />} />
         <Route path="/directory/add" element={<ProtectedRoute><AddListingPage /></ProtectedRoute>} />
         <Route path="/directory/:id" element={<DirectoryListingPage />} />
+        <Route path="/marketplace" element={<MarketplacePage />} />
+        <Route path="/marketplace/post" element={<ProtectedRoute><PostAdPage /></ProtectedRoute>} />
+        <Route path="/marketplace/mine" element={<ProtectedRoute><MyAdsPage /></ProtectedRoute>} />
+        <Route path="/marketplace/:id" element={<MarketListingPage />} />
         <Route path="/" element={<RootRoute />} />
       </Routes>
     </AuthProvider>

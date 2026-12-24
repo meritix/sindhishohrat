@@ -52,6 +52,7 @@ model User {
   createdPolls        Poll[]          @relation("poll_creator")
   pollVotes           PollVote[]      @relation("poll_voter")
   directoryListings   DirectoryListing[] @relation("directory_owner")
+  marketListings      MarketListing[]    @relation("market_seller")
   createdGroups       Group[]         @relation("group_creator")
   groupMemberships    GroupMember[]
   groupPosts          GroupPost[]     @relation("group_posts")
@@ -689,4 +690,61 @@ model DirectoryListing {
   ownerId String
 
   @@map("directory_listings")
+}
+
+enum ListingType {
+  SELL
+  BUY
+  EXCHANGE
+  FREE
+}
+
+enum ListingCondition {
+  NEW
+  LIKE_NEW
+  GOOD
+  FAIR
+  POOR
+}
+
+enum ListingStatus {
+  AVAILABLE
+  RESERVED
+  SOLD
+}
+
+enum MarketCategory {
+  ELECTRONICS
+  FURNITURE
+  CLOTHING
+  VEHICLES
+  PROPERTY
+  BOOKS
+  FOOD
+  SERVICES
+  MATRIMONIAL
+  OTHER
+}
+
+model MarketListing {
+  id          String           @id @default(cuid())
+  title       String
+  description String
+  type        ListingType      @default(SELL)
+  category    MarketCategory   @default(OTHER)
+  condition   ListingCondition?
+  price       Float?
+  currency    String           @default("INR")
+  images      String?
+  city        String
+  state       String?
+  phone       String?
+  status      ListingStatus    @default(AVAILABLE)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  seller   User   @relation("market_seller", fields: [sellerId], references: [id])
+  sellerId String
+
+  @@map("market_listings")
 }

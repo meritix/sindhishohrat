@@ -25,6 +25,7 @@ const NAV: NavItem[] = [
   { label: 'News', href: '/news' },
   { label: 'Polls', href: '/polls' },
   { label: 'Directory', href: '/directory' },
+  { label: 'Marketplace', href: '/marketplace' },
   { label: 'Books', href: '/books' },
   { label: 'Donations', href: '/campaigns' },
 ];
@@ -76,6 +77,7 @@ const FEATURES = [
   { icon: '📢', title: 'News & Announcements', desc: 'Community news, important notices and achievements. Stay informed about everything Sindhi.', href: '/news', color: 'from-sky-500 to-blue-600' },
   { icon: '🗳️', title: 'Community Polls', desc: 'Vote on issues that matter. Your opinion shapes decisions for the Sindhi community.', href: '/polls', color: 'from-teal-500 to-cyan-600' },
   { icon: '🗂️', title: 'Yellow Pages', desc: 'Find Sindhi doctors, lawyers, restaurants, shops and professionals near you. All verified.', href: '/directory', color: 'from-orange-500 to-amber-600' },
+  { icon: '🛒', title: 'Marketplace', desc: 'Buy, sell, exchange and give away items within the Sindhi community. Safe and trusted.', href: '/marketplace', color: 'from-rose-500 to-pink-600' },
   { icon: '📚', title: 'Books Marketplace', desc: 'Buy and sell second-hand books within the community. Help a student, save money.', href: '/books', color: 'from-cyan-500 to-blue-600' },
   { icon: '🤲', title: 'Campaigns & Donations', desc: 'Support community members in need. Transparent pledge-based fundraising with donor tracking.', href: '/campaigns', color: 'from-red-500 to-rose-600' },
   { icon: '✅', title: 'Village Verification', desc: 'Submit your village identity, get verified, and be counted in your village\'s talent board.', href: '/verify', color: 'from-slate-500 to-slate-700' },

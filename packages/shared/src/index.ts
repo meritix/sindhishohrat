@@ -19,4 +19,5 @@ export * from './types/event';
 export * from './types/news';
 export * from './types/poll';
 export * from './types/directory';
+export * from './types/marketplace';
 export * from './schemas/auth';
