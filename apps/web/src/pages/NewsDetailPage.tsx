@@ -83,12 +83,12 @@ export default function NewsDetailPage() {
         <div className="flex items-center gap-3 mb-6 pb-6 border-b border-slate-100">
           <Link to={`/profile/${article.author.id}`} className="flex items-center gap-2.5 group">
             <div className="w-10 h-10 rounded-full bg-slate-200 overflow-hidden">
-              {article.author.photoUrl
-                ? <img src={article.author.photoUrl} alt={article.author.name} className="w-full h-full object-cover" />
-                : <div className="w-full h-full flex items-center justify-center font-bold text-slate-600">{article.author.name[0]}</div>}
+              {article.author.avatarUrl
+                ? <img src={article.author.avatarUrl} alt={article.author.firstName} className="w-full h-full object-cover" />
+                : <div className="w-full h-full flex items-center justify-center font-bold text-slate-600">{article.author.firstName[0]}</div>}
             </div>
             <div>
-              <div className="font-semibold text-slate-800 text-sm group-hover:text-blue-600 transition-colors">{article.author.name}</div>
+              <div className="font-semibold text-slate-800 text-sm group-hover:text-blue-600 transition-colors">{article.author.firstName} {article.author.lastName}</div>
               {article.author.headline && <div className="text-xs text-slate-400 line-clamp-1">{article.author.headline}</div>}
             </div>
           </Link>

@@ -2,6 +2,8 @@ import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/commo
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateNewsDto } from './dto/news.dto';
 
+const AUTHOR_SELECT = { id: true, firstName: true, lastName: true, avatarUrl: true, headline: true };
+
 const NEWS_SELECT = {
   id: true,
   title: true,
@@ -10,7 +12,7 @@ const NEWS_SELECT = {
   coverImageUrl: true,
   isPinned: true,
   createdAt: true,
-  author: { select: { id: true, name: true, headline: true, photoUrl: true } },
+  author: { select: AUTHOR_SELECT },
 };
 
 const NEWS_BODY_SELECT = { ...NEWS_SELECT, body: true };

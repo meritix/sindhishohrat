@@ -59,11 +59,11 @@ function NewsCard({ article, featured = false }: { article: NewsItem; featured?:
           <p className="text-sm text-slate-300 line-clamp-2 mb-3">{article.excerpt}</p>
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-full bg-white/20 overflow-hidden shrink-0">
-              {article.author.photoUrl
-                ? <img src={article.author.photoUrl} alt={article.author.name} className="w-full h-full object-cover" />
-                : <div className="w-full h-full flex items-center justify-center text-white text-xs font-bold">{article.author.name[0]}</div>}
+              {article.author.avatarUrl
+                ? <img src={article.author.avatarUrl} alt={article.author.firstName} className="w-full h-full object-cover" />
+                : <div className="w-full h-full flex items-center justify-center text-white text-xs font-bold">{article.author.firstName[0]}</div>}
             </div>
-            <span className="text-xs text-slate-300">{article.author.name}</span>
+            <span className="text-xs text-slate-300">{article.author.firstName} {article.author.lastName}</span>
             <span className="text-slate-500">·</span>
             <span className="text-xs text-slate-400">{ago}</span>
           </div>
@@ -90,7 +90,7 @@ function NewsCard({ article, featured = false }: { article: NewsItem; featured?:
           {article.title}
         </h3>
         <div className="flex items-center gap-1.5 text-xs text-slate-400">
-          <span>{article.author.name}</span>
+          <span>{article.author.firstName} {article.author.lastName}</span>
           <span>·</span>
           <span>{ago}</span>
         </div>

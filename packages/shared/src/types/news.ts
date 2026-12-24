@@ -2,9 +2,10 @@ export type NewsCategory = 'ANNOUNCEMENT' | 'NEWS' | 'UPDATE' | 'NOTICE' | 'ACHI
 
 export interface NewsAuthor {
   id: string;
-  name: string;
+  firstName: string;
+  lastName: string;
   headline: string | null;
-  photoUrl: string | null;
+  avatarUrl: string | null;
 }
 
 export interface NewsItem {
