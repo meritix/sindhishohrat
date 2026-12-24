@@ -16,7 +16,12 @@ interface AuthContextValue extends AuthState {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [state, setState] = useState<AuthState>({ user: null, loading: true });
+  // Start loading:false immediately when there's no token — no network call needed.
+  // Start loading:true only when a token exists and we need to verify it.
+  const [state, setState] = useState<AuthState>(() => ({
+    user: null,
+    loading: !!sessionStorage.getItem('accessToken'),
+  }));
   const [accessToken, setAccessToken] = useState<string | null>(() => sessionStorage.getItem('accessToken'));
 
   useEffect(() => {

@@ -55,16 +55,27 @@ import MarketListingPage from './pages/MarketListingPage';
 import PostAdPage from './pages/PostAdPage';
 import MyAdsPage from './pages/MyAdsPage';
 
+function AppSplash() {
+  return (
+    <div className="min-h-screen bg-[#EEF2F8] flex flex-col items-center justify-center gap-5">
+      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center shadow-xl shadow-blue-200">
+        <span className="text-white font-black text-3xl leading-none">S</span>
+      </div>
+      <div className="w-7 h-7 border-[3px] border-blue-600 border-t-transparent rounded-full animate-spin" />
+    </div>
+  );
+}
+
 function RootRoute() {
-  const { user, loading } = useAuth();
-  if (loading) return <div className="min-h-screen flex items-center justify-center"><div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" /></div>;
+  const { user } = useAuth();
   return user ? <Navigate to="/feed" replace /> : <LandingPage />;
 }
 
-export default function App() {
+function AppRoutes() {
+  const { loading } = useAuth();
+  if (loading) return <AppSplash />;
   return (
-    <AuthProvider>
-      <Routes>
+    <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/feed" element={<ProtectedRoute><FeedPage /></ProtectedRoute>} />
@@ -118,6 +129,13 @@ export default function App() {
         <Route path="/marketplace/:id" element={<MarketListingPage />} />
         <Route path="/" element={<RootRoute />} />
       </Routes>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <AppRoutes />
     </AuthProvider>
   );
 }
