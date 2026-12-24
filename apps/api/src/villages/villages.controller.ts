@@ -4,7 +4,7 @@ import { CreateVillageDto, LinkVillageDto } from './dto/village.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { AdminGuard } from '../admin/guards/admin.guard';
 
-@Controller('villages')
+@Controller('api/v1/villages')
 export class VillagesController {
   constructor(private svc: VillagesService) {}
 

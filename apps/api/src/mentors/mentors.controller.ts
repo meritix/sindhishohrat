@@ -3,7 +3,7 @@ import { MentorsService } from './mentors.service';
 import { UpsertMentorProfileDto, SendMentorRequestDto, UpdateRequestStatusDto } from './dto/mentor.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
-@Controller('mentors')
+@Controller('api/v1/mentors')
 export class MentorsController {
   constructor(private svc: MentorsService) {}
 

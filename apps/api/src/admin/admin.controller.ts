@@ -6,7 +6,7 @@ import { IsString, MinLength } from 'class-validator';
 
 class RejectDto { @IsString() @MinLength(5) note!: string; }
 
-@Controller('admin')
+@Controller('api/v1/admin')
 @UseGuards(JwtAuthGuard, AdminGuard)
 export class AdminController {
   constructor(private svc: AdminService) {}

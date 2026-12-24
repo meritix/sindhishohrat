@@ -6,7 +6,7 @@ import { VerificationService } from './verification.service';
 import { SubmitVerificationDto } from './dto/submit-verification.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
-@Controller('verification')
+@Controller('api/v1/verification')
 @UseGuards(JwtAuthGuard)
 export class VerificationController {
   constructor(private svc: VerificationService) {}

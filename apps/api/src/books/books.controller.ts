@@ -16,7 +16,7 @@ const bookImageStorage = {
     cb(null, ['.jpg', '.jpeg', '.png', '.webp'].includes(extname(file.originalname).toLowerCase())),
 };
 
-@Controller('books')
+@Controller('api/v1/books')
 export class BooksController {
   constructor(private svc: BooksService) {}
 

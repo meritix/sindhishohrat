@@ -17,7 +17,7 @@ const logoStorage = {
     cb(null, ['.jpg', '.jpeg', '.png', '.webp'].includes(extname(file.originalname).toLowerCase())),
 };
 
-@Controller('institutions')
+@Controller('api/v1/institutions')
 export class InstitutionsController {
   constructor(private svc: InstitutionsService) {}
 

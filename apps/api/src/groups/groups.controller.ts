@@ -18,7 +18,7 @@ const coverStorage = {
     cb(null, ['.jpg', '.jpeg', '.png', '.webp'].includes(extname(file.originalname).toLowerCase())),
 };
 
-@Controller('groups')
+@Controller('api/v1/groups')
 export class GroupsController {
   constructor(private svc: GroupsService) {}
 

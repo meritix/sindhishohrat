@@ -18,7 +18,7 @@ const uploadOpts = {
   },
 };
 
-@Controller('achievements')
+@Controller('api/v1/achievements')
 export class AchievementsController {
   constructor(private svc: AchievementsService) {}
 

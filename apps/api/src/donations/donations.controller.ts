@@ -16,7 +16,7 @@ const campaignImageStorage = {
     cb(null, ['.jpg', '.jpeg', '.png', '.webp'].includes(extname(file.originalname).toLowerCase())),
 };
 
-@Controller('campaigns')
+@Controller('api/v1/campaigns')
 export class DonationsController {
   constructor(private svc: DonationsService) {}
 
