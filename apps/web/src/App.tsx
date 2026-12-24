@@ -47,6 +47,9 @@ import CreateNewsPage from './pages/CreateNewsPage';
 import PollsPage from './pages/PollsPage';
 import PollDetailPage from './pages/PollDetailPage';
 import CreatePollPage from './pages/CreatePollPage';
+import DirectoryPage from './pages/DirectoryPage';
+import DirectoryListingPage from './pages/DirectoryListingPage';
+import AddListingPage from './pages/AddListingPage';
 
 function RootRoute() {
   const { user, loading } = useAuth();
@@ -102,6 +105,9 @@ export default function App() {
         <Route path="/polls" element={<PollsPage />} />
         <Route path="/polls/create" element={<ProtectedRoute><CreatePollPage /></ProtectedRoute>} />
         <Route path="/polls/:id" element={<PollDetailPage />} />
+        <Route path="/directory" element={<DirectoryPage />} />
+        <Route path="/directory/add" element={<ProtectedRoute><AddListingPage /></ProtectedRoute>} />
+        <Route path="/directory/:id" element={<DirectoryListingPage />} />
         <Route path="/" element={<RootRoute />} />
       </Routes>
     </AuthProvider>

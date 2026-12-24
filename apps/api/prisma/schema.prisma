@@ -51,6 +51,7 @@ model User {
   newsArticles        News[]          @relation("news_author")
   createdPolls        Poll[]          @relation("poll_creator")
   pollVotes           PollVote[]      @relation("poll_voter")
+  directoryListings   DirectoryListing[] @relation("directory_owner")
   createdGroups       Group[]         @relation("group_creator")
   groupMemberships    GroupMember[]
   groupPosts          GroupPost[]     @relation("group_posts")
@@ -647,4 +648,45 @@ model PollVote {
 
   @@unique([pollId, userId, optionId])
   @@map("poll_votes")
+}
+
+enum DirectoryCategory {
+  RESTAURANT
+  SHOP
+  DOCTOR
+  LAWYER
+  CA_FINANCE
+  REAL_ESTATE
+  TRAVEL
+  EDUCATION
+  TECHNOLOGY
+  BEAUTY
+  EVENTS_VENUE
+  OTHER
+}
+
+model DirectoryListing {
+  id          String            @id @default(cuid())
+  name        String
+  description String?
+  category    DirectoryCategory @default(OTHER)
+  phone       String?
+  email       String?
+  website     String?
+  address     String?
+  city        String
+  state       String?
+  country     String            @default("India")
+  logoUrl     String?
+  coverUrl    String?
+  tags        String?
+  isVerified  Boolean           @default(false)
+  isActive    Boolean           @default(true)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  owner   User   @relation("directory_owner", fields: [ownerId], references: [id])
+  ownerId String
+
+  @@map("directory_listings")
 }
