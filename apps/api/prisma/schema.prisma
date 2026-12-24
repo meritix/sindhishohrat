@@ -45,6 +45,7 @@ model User {
   bookListings        Book[]          @relation("book_listings")
   campaigns           Campaign[]      @relation("campaign_creator")
   donations           Donation[]      @relation("donations_made")
+  jobListings         Job[]           @relation("job_poster")
   createdGroups       Group[]         @relation("group_creator")
   groupMemberships    GroupMember[]
   groupPosts          GroupPost[]     @relation("group_posts")
@@ -493,4 +494,33 @@ model Notification {
   actor User @relation("notif_actor", fields: [actorId], references: [id], onDelete: Cascade)
 
   @@map("notifications")
+}
+
+enum JobType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERNSHIP
+  FREELANCE
+}
+
+model Job {
+  id          String   @id @default(cuid())
+  title       String
+  company     String
+  description String
+  location    String
+  type        JobType  @default(FULL_TIME)
+  category    String?
+  salary      String?
+  applyUrl    String?
+  isRemote    Boolean  @default(false)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  postedBy   User   @relation("job_poster", fields: [postedById], references: [id], onDelete: Cascade)
+  postedById String
+
+  @@map("jobs")
 }

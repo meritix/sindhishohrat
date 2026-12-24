@@ -34,6 +34,10 @@ import { CampaignsPage } from './pages/CampaignsPage';
 import { CampaignDetailPage } from './pages/CampaignDetailPage';
 import { CreateCampaignPage } from './pages/CreateCampaignPage';
 import { MyCampaignsPage } from './pages/MyCampaignsPage';
+import { JobsPage } from './pages/JobsPage';
+import { JobDetailPage } from './pages/JobDetailPage';
+import { PostJobPage } from './pages/PostJobPage';
+import { MyJobsPage } from './pages/MyJobsPage';
 
 function RootRoute() {
   const { user, loading } = useAuth();
@@ -76,6 +80,10 @@ export default function App() {
         <Route path="/campaigns/create" element={<ProtectedRoute><CreateCampaignPage /></ProtectedRoute>} />
         <Route path="/campaigns/mine" element={<ProtectedRoute><MyCampaignsPage /></ProtectedRoute>} />
         <Route path="/campaigns/:id" element={<CampaignDetailPage />} />
+        <Route path="/jobs" element={<JobsPage />} />
+        <Route path="/jobs/post" element={<ProtectedRoute><PostJobPage /></ProtectedRoute>} />
+        <Route path="/jobs/mine" element={<ProtectedRoute><MyJobsPage /></ProtectedRoute>} />
+        <Route path="/jobs/:id" element={<JobDetailPage />} />
         <Route path="/" element={<RootRoute />} />
       </Routes>
     </AuthProvider>
