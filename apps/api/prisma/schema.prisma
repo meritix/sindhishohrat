@@ -49,6 +49,8 @@ model User {
   organizedEvents     Event[]         @relation("event_organizer")
   eventAttendances    EventAttendee[]
   newsArticles        News[]          @relation("news_author")
+  createdPolls        Poll[]          @relation("poll_creator")
+  pollVotes           PollVote[]      @relation("poll_voter")
   createdGroups       Group[]         @relation("group_creator")
   groupMemberships    GroupMember[]
   groupPosts          GroupPost[]     @relation("group_posts")
@@ -588,4 +590,61 @@ model News {
   authorId String
 
   @@map("news")
+}
+
+enum PollCategory {
+  GENERAL
+  EDUCATION
+  CULTURE
+  EVENTS
+  VILLAGE
+  ECONOMY
+}
+
+model Poll {
+  id          String       @id @default(cuid())
+  question    String
+  description String?
+  category    PollCategory @default(GENERAL)
+  isMultiple  Boolean      @default(false)
+  endsAt      DateTime?
+  isActive    Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  author   User         @relation("poll_creator", fields: [authorId], references: [id])
+  authorId String
+
+  options PollOption[]
+  votes   PollVote[]
+
+  @@map("polls")
+}
+
+model PollOption {
+  id    String @id @default(cuid())
+  text  String
+  order Int    @default(0)
+
+  poll   Poll   @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  pollId String
+
+  votes PollVote[]
+
+  @@map("poll_options")
+}
+
+model PollVote {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  poll     Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  pollId   String
+  option   PollOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  optionId String
+  user     User       @relation("poll_voter", fields: [userId], references: [id])
+  userId   String
+
+  @@unique([pollId, userId, optionId])
+  @@map("poll_votes")
 }

@@ -17,4 +17,5 @@ export * from './types/donation';
 export * from './types/job';
 export * from './types/event';
 export * from './types/news';
+export * from './types/poll';
 export * from './schemas/auth';
