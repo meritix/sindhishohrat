@@ -42,6 +42,7 @@ model User {
   mentorProfile       MentorProfile?
   sentMentorRequests  MentorRequest[] @relation("menteeships")
   receivedMentorRequests MentorRequest[] @relation("mentoring")
+  bookListings        Book[]          @relation("book_listings")
   createdGroups       Group[]         @relation("group_creator")
   groupMemberships    GroupMember[]
   groupPosts          GroupPost[]     @relation("group_posts")
@@ -100,6 +101,36 @@ model Achievement {
   updatedAt        DateTime          @updatedAt
 
   @@map("achievements")
+}
+
+enum BookCondition {
+  NEW
+  LIKE_NEW
+  GOOD
+  FAIR
+}
+
+enum BookStatus {
+  AVAILABLE
+  SOLD
+}
+
+model Book {
+  id         String        @id @default(cuid())
+  title      String
+  author     String?
+  subject    String?
+  condition  BookCondition @default(GOOD)
+  price      Int           @default(0)
+  sellerNote String?
+  imageUrl   String?
+  status     BookStatus    @default(AVAILABLE)
+  sellerId   String
+  seller     User          @relation("book_listings", fields: [sellerId], references: [id], onDelete: Cascade)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@map("books")
 }
 
 enum GroupType {

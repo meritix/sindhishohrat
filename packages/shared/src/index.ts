@@ -12,4 +12,5 @@ export * from './types/village';
 export * from './types/institution';
 export * from './types/mentor';
 export * from './types/group';
+export * from './types/book';
 export * from './schemas/auth';

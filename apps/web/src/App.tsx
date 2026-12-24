@@ -24,6 +24,10 @@ import { MyMentorshipsPage } from './pages/MyMentorshipsPage';
 import { GroupsPage } from './pages/GroupsPage';
 import { GroupPage } from './pages/GroupPage';
 import { CreateGroupPage } from './pages/CreateGroupPage';
+import { BooksPage } from './pages/BooksPage';
+import { BookDetailPage } from './pages/BookDetailPage';
+import { SellBookPage } from './pages/SellBookPage';
+import { MyBooksPage } from './pages/MyBooksPage';
 
 export default function App() {
   return (
@@ -52,6 +56,10 @@ export default function App() {
         <Route path="/groups" element={<GroupsPage />} />
         <Route path="/groups/create" element={<ProtectedRoute><CreateGroupPage /></ProtectedRoute>} />
         <Route path="/groups/:id" element={<GroupPage />} />
+        <Route path="/books" element={<BooksPage />} />
+        <Route path="/books/sell" element={<ProtectedRoute><SellBookPage /></ProtectedRoute>} />
+        <Route path="/books/mine" element={<ProtectedRoute><MyBooksPage /></ProtectedRoute>} />
+        <Route path="/books/:id" element={<BookDetailPage />} />
         <Route path="/" element={<Navigate to="/feed" replace />} />
       </Routes>
     </AuthProvider>
