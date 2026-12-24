@@ -1,6 +1,8 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
+import { useAuth } from './contexts/AuthContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { SignupPage } from './pages/SignupPage';
 import { FeedPage } from './pages/FeedPage';
@@ -32,6 +34,12 @@ import { CampaignsPage } from './pages/CampaignsPage';
 import { CampaignDetailPage } from './pages/CampaignDetailPage';
 import { CreateCampaignPage } from './pages/CreateCampaignPage';
 import { MyCampaignsPage } from './pages/MyCampaignsPage';
+
+function RootRoute() {
+  const { user, loading } = useAuth();
+  if (loading) return <div className="min-h-screen flex items-center justify-center"><div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" /></div>;
+  return user ? <Navigate to="/feed" replace /> : <LandingPage />;
+}
 
 export default function App() {
   return (
@@ -68,7 +76,7 @@ export default function App() {
         <Route path="/campaigns/create" element={<ProtectedRoute><CreateCampaignPage /></ProtectedRoute>} />
         <Route path="/campaigns/mine" element={<ProtectedRoute><MyCampaignsPage /></ProtectedRoute>} />
         <Route path="/campaigns/:id" element={<CampaignDetailPage />} />
-        <Route path="/" element={<Navigate to="/feed" replace />} />
+        <Route path="/" element={<RootRoute />} />
       </Routes>
     </AuthProvider>
   );
