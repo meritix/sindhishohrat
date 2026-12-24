@@ -48,6 +48,7 @@ model User {
   jobListings         Job[]           @relation("job_poster")
   organizedEvents     Event[]         @relation("event_organizer")
   eventAttendances    EventAttendee[]
+  newsArticles        News[]          @relation("news_author")
   createdGroups       Group[]         @relation("group_creator")
   groupMemberships    GroupMember[]
   groupPosts          GroupPost[]     @relation("group_posts")
@@ -561,4 +562,30 @@ model EventAttendee {
 
   @@unique([eventId, userId])
   @@map("event_attendees")
+}
+
+enum NewsCategory {
+  ANNOUNCEMENT
+  NEWS
+  UPDATE
+  NOTICE
+  ACHIEVEMENT
+}
+
+model News {
+  id            String      @id @default(cuid())
+  title         String
+  body          String
+  excerpt       String?
+  category      NewsCategory @default(ANNOUNCEMENT)
+  coverImageUrl String?
+  isPinned      Boolean     @default(false)
+  isPublished   Boolean     @default(true)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  author   User   @relation("news_author", fields: [authorId], references: [id])
+  authorId String
+
+  @@map("news")
 }

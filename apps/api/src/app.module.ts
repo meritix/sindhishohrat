@@ -20,10 +20,11 @@ import { BooksModule } from './books/books.module';
 import { DonationsModule } from './donations/donations.module';
 import { JobsModule } from './jobs/jobs.module';
 import { EventsModule } from './events/events.module';
+import { NewsModule } from './news/news.module';
 import { HealthController } from './health.controller';
 
 @Module({
-  imports: [PrismaModule, RedisModule, TerminusModule, AuthModule, UsersModule, ConnectionsModule, PostsModule, MessagesModule, NotificationsModule, SearchModule, VerificationModule, AdminModule, AchievementsModule, VillagesModule, InstitutionsModule, MentorsModule, GroupsModule, BooksModule, DonationsModule, JobsModule, EventsModule],
+  imports: [PrismaModule, RedisModule, TerminusModule, AuthModule, UsersModule, ConnectionsModule, PostsModule, MessagesModule, NotificationsModule, SearchModule, VerificationModule, AdminModule, AchievementsModule, VillagesModule, InstitutionsModule, MentorsModule, GroupsModule, BooksModule, DonationsModule, JobsModule, EventsModule, NewsModule],
   controllers: [HealthController],
 })
 export class AppModule {}

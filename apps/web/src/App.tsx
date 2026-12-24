@@ -41,6 +41,9 @@ import { MyJobsPage } from './pages/MyJobsPage';
 import { EventsPage } from './pages/EventsPage';
 import { EventDetailPage } from './pages/EventDetailPage';
 import { CreateEventPage } from './pages/CreateEventPage';
+import NewsPage from './pages/NewsPage';
+import NewsDetailPage from './pages/NewsDetailPage';
+import CreateNewsPage from './pages/CreateNewsPage';
 
 function RootRoute() {
   const { user, loading } = useAuth();
@@ -90,6 +93,9 @@ export default function App() {
         <Route path="/events" element={<EventsPage />} />
         <Route path="/events/create" element={<ProtectedRoute><CreateEventPage /></ProtectedRoute>} />
         <Route path="/events/:id" element={<EventDetailPage />} />
+        <Route path="/news" element={<NewsPage />} />
+        <Route path="/news/create" element={<ProtectedRoute><CreateNewsPage /></ProtectedRoute>} />
+        <Route path="/news/:id" element={<NewsDetailPage />} />
         <Route path="/" element={<RootRoute />} />
       </Routes>
     </AuthProvider>

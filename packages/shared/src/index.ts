@@ -16,4 +16,5 @@ export * from './types/book';
 export * from './types/donation';
 export * from './types/job';
 export * from './types/event';
+export * from './types/news';
 export * from './schemas/auth';
